@@ -1,6 +1,6 @@
 // Turns OCR text or pasted text into transactions. Tuned for CRED lists and Axis statements; review screen catches misses.
 import { MN, pad, today } from './fmt'
-export type Row = { date: string; merchant: string; amount: number; type: 'debit' | 'credit'; time?: string; alt?: number }
+export type Row = { date: string; merchant: string; amount: number; type: 'debit' | 'credit'; time?: string; alt?: number; person?: boolean }
 const reTime = /\b(\d{1,2})[:.](\d{2})\s*(am|pm)\b|\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*(am|pm))/i
 export function findTime(l: string) { const m = l.match(reTime); if (!m) return undefined; let h = +(m[1] || m[4]), mm = m[2] || m[5]; const ap = (m[3] || '').toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; return String(h).padStart(2, '0') + ':' + mm }
 
@@ -61,9 +61,11 @@ export function parse(text: string, defYear: number): Row[] {
     if (!date && lines[i + 1]) { const n = findDate(lines[i + 1], defYear); if (n) { date = n.date; const rest = clean(lines[i + 1].replace(n.raw, ' ')); if (merchant.length < 2 && rest) merchant = rest } }
     date = date || curDate
     if (!date || !merchant || junk.test(merchant)) continue
-    const credit = a.sign === '+' || /\b(cr|credit|refund|received|cashback|reversal)\b/i.test(line.replace(/credit card/gi, ''))
+    const nb = (l?: string) => (l && !findAmt(l) ? l : ''), ctx = line + ' ' + nb(lines[i - 1]) + ' ' + nb(lines[i + 1])
+    const person = /\b(paid to|sent to|received from|transferred to|money sent|money received)\b/i.test(ctx)
+    const credit = a.sign === '+' || /\breceived from\b/i.test(ctx) || /\b(cr|credit|refund|received|cashback|reversal)\b/i.test(line.replace(/credit card/gi, ''))
     const time = findTime(line) || (lines[i + 1] && !findAmt(lines[i + 1]) ? findTime(lines[i + 1]) : undefined)
-    out.push({ date, merchant: merchant.slice(0, 60), amount: a.v, type: credit ? 'credit' : 'debit', time, ...(a.alt ? { alt: a.alt } : {}) })
+    out.push({ date, merchant: merchant.slice(0, 60), amount: a.v, type: credit ? 'credit' : 'debit', time, ...(a.alt ? { alt: a.alt } : {}), ...(person ? { person } : {}) })
     lastText = ''
   }
   return out

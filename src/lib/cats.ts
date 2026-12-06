@@ -3,7 +3,7 @@ export const BASE: Record<string, Kind> = {
   'Groceries': 'need', 'Food delivery': 'want', 'Dining out': 'want', 'Shopping': 'want', 'Travel & cabs': 'want', 'Fuel': 'need',
   'Bills & recharges': 'need', 'Rent': 'need', 'EMI & loans': 'need', 'Subscriptions': 'want', 'Health': 'need', 'Entertainment': 'want',
   'Education': 'need', 'Insurance': 'need', 'Investments': 'save', 'Transfers': 'need', 'Other': 'want',
-  'Card bill payment': 'skip', 'Refund & cashback': 'skip'
+  'Card bill payment': 'skip', 'Refund & cashback': 'skip', 'Money received': 'skip'
 }
 export const PRESETS: [string, Kind][] = [['Gifts', 'want'], ['Home & kitchen', 'need'], ['Personal care', 'need'], ['Clothing', 'want'], ['Electronics', 'want'], ['Kids', 'need'], ['Pets', 'need'], ['Books & hobbies', 'want']]
 const RULES: [string, RegExp][] = [

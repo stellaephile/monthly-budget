@@ -9,7 +9,9 @@ export function addRows(rows: Row[], src: string, force = false) {
     for (const r of rows) {
       const amt = Math.abs(+r.amount); if (!amt || !r.date) continue
       const merchant = String(r.merchant || 'Unknown').slice(0, 80)
-      let cat = guess(merchant); if (r.type === 'credit' && cat !== 'Card bill payment') cat = 'Refund & cashback'
+      let cat = guess(merchant)
+      if (r.person && (cat === 'Other' || cat === 'Transfers')) cat = r.type === 'credit' ? 'Money received' : 'Transfers'
+      else if (r.type === 'credit' && cat !== 'Card bill payment') cat = 'Refund & cashback'
       if (!force && s.tx.some(t => t.date === r.date && t.merchant === merchant && t.amt === amt && t.src === src)) continue
       s.tx.push({ id: uid(), date: r.date, merchant, amt, type: r.type, cat, src, ...(r.time ? { time: r.time } : {}) }); n++
     }

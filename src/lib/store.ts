@@ -20,7 +20,7 @@ export const store = {
 }
 export function useStore() { useSyncExternalStore(f => (subs.add(f), () => subs.delete(f)), () => ver); return S }
 export const kindOf = (s: State, c: string): Kind => BASE[c] ?? s.custom.find(x => x.name === c)?.kind ?? 'want'
-export const allCats = (s: State) => { const b = Object.keys(BASE); return [...b.slice(0, -2), ...s.custom.map(x => x.name), ...b.slice(-2)] }
+export const allCats = (s: State) => { const b = Object.keys(BASE); return [...b.filter(c => BASE[c] !== 'skip'), ...s.custom.map(x => x.name), ...b.filter(c => BASE[c] === 'skip')] }
 export const counted = (s: State, t: Tx) => !t.ex && t.type === 'debit' && kindOf(s, t.cat) !== 'skip'
 export const fixedTotal = (s: State) => s.fixed.reduce((a, f) => a + (+f.amt || 0), 0)
 export function usePersisted() { const [ok, setOk] = useState(false); useEffect(() => { navigator.storage?.persist?.().then(setOk).catch(() => {}) }, []); return ok }
