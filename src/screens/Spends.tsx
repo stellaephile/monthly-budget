@@ -57,7 +57,7 @@ function Edit({ t, close }: { t: Tx; close: () => void }) {
       <div>
         <div className="lbl mb-1.5">Category{!MARKET.test(t.merchant) && ' (applies to all ' + t.merchant + ' spends)'}</div>
         <div className="flex flex-wrap gap-1.5">
-          {allCats(s).map(c => <button key={c} onClick={() => setCat(c)} className={'px-3 min-h-9 rounded-full text-sm border ' + (c === t.cat ? 'bg-ink text-white border-ink dark:bg-white dark:text-ink' : 'border-black/12 dark:border-white/15')}>{c}</button>)}
+          {allCats(s).map(c => <button key={c} onClick={() => setCat(c)} className={'px-3 min-h-11 rounded-full text-sm border ' + (c === t.cat ? 'bg-ink text-white border-ink dark:bg-white dark:text-ink' : 'border-black/12 dark:border-white/15')}>{c}</button>)}
         </div>
         <div className="flex gap-2 mt-2"><input className="field" placeholder="New category, e.g. Gifts" value={newCat} onChange={e => setNewCat(e.target.value)} /><button className="btn-g" disabled={!newCat.trim()} onClick={() => { const n = newCat.trim().slice(0, 30); store.set(x => { if (!allCats(x).includes(n)) x.custom.push({ name: n, kind: 'want' }) }); setCat(n); setNewCat('') }}>Add</button></div>
       </div>

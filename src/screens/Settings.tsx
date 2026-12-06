@@ -52,7 +52,7 @@ export default function Settings({ s }: P) {
       <div className="grid gap-7">
         <RuleMaker s={s} />
         <Sec t="Your categories">
-          <div className="flex flex-wrap gap-1.5">{PRESETS.filter(p => !allCats(s).includes(p[0])).map(([n, k]) => <button key={n} className="px-3 min-h-9 rounded-full text-sm border border-dashed border-black/25 dark:border-white/25" onClick={() => store.set(x => { x.custom.push({ name: n, kind: k }) })}>+ {n}</button>)}</div>
+          <div className="flex flex-wrap gap-1.5">{PRESETS.filter(p => !allCats(s).includes(p[0])).map(([n, k]) => <button key={n} className="px-3 min-h-11 rounded-full text-sm border border-dashed border-black/25 dark:border-white/25" onClick={() => store.set(x => { x.custom.push({ name: n, kind: k }) })}>+ {n}</button>)}</div>
           <div className="flex gap-2"><input className="field" placeholder="New category" value={name} maxLength={30} onChange={e => setName(e.target.value)} /><button className="btn-g" disabled={!name.trim()} onClick={() => { const n = name.trim(); store.set(x => { if (!allCats(x).includes(n)) x.custom.push({ name: n, kind: 'want' }) }); setName('') }}>Add</button></div>
           {s.custom.map((c, i) => (
             <div key={c.name} className="flex items-center gap-2"><span className="flex-1 truncate">{c.name}</span>

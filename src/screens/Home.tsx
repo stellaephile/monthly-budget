@@ -11,7 +11,7 @@ export default function Home({ s, m, M, F, sv, sp, go }: P) {
   const [allC, setAllC] = useState(false), [allT, setAllT] = useState(false)
   if (!M) return <Skeleton />
   const net = Math.max(0, M.total - M.refunds), left = Math.max(0, s.income - F - net)
-  const T = tips(s, M, F, sv, sp), cats = allC ? M.byCat : M.byCat.slice(0, 5)
+  const T = tips(s, M, F, sv, sp), cats = allC ? M.byCat : M.byCat.slice(0, 4)
   if (!s.income) return <Empty>Set your monthly income to start. <button className="btn-y mt-3 w-full" onClick={() => go('prefs')}>Open Settings</button></Empty>
   return (
     <div className="grid gap-5 md:grid-cols-2 md:items-start">
@@ -27,7 +27,7 @@ export default function Home({ s, m, M, F, sv, sp, go }: P) {
         <h2 className="font-bold">Where it went</h2>
         {M.byCat.length ? <>
           {cats.map(c => <Bar key={c.cat} label={c.cat} v={c.v} max={M.byCat[0].v} color={kindColor(c.kind)} />)}
-          {M.byCat.length > 5 && <button className="text-sm font-semibold mut text-left py-1" onClick={() => setAllC(!allC)}>{allC ? 'Show fewer' : `Show all ${M.byCat.length}`}</button>}
+          {M.byCat.length > 4 && <button className="text-sm font-semibold mut text-left min-h-11" onClick={() => setAllC(!allC)}>{allC ? 'Show fewer' : `Show all ${M.byCat.length}`}</button>}
         </> : <Empty>No spending yet. <button className="btn-y mt-3 w-full" onClick={() => go('add')}>Add screenshots</button></Empty>}
       </section>
       <section className="grid gap-2 md:col-span-2">
@@ -38,7 +38,7 @@ export default function Home({ s, m, M, F, sv, sp, go }: P) {
             <b className="block text-[15px]">{t.h}</b><span className="text-[14px] mut">{t.b}</span>
           </motion.div>
         ))}
-        {T.length > 2 && <button className="text-sm font-semibold mut text-left py-1" onClick={() => setAllT(!allT)}>{allT ? 'Show fewer' : `${T.length - 2} more tips`}</button>}
+        {T.length > 2 && <button className="text-sm font-semibold mut text-left min-h-11" onClick={() => setAllT(!allT)}>{allT ? 'Show fewer' : `${T.length - 2} more tips`}</button>}
       </section>
     </div>
   )
@@ -64,7 +64,7 @@ function MomCard({ s, m }: { s: P['s']; m: string }) {
   const date = m === thisMonth() ? today() : m + '-28'
   return (
     <div className="card p-3 grid gap-2">
-      <Meter label={`To Mom · ${n} payment${n === 1 ? '' : 's'}`} v={paid} limit={target} color="var(--color-save)" atLeast />
+      <Meter label={`To Mom · ${n} payment${n === 1 ? '' : 's'}${target > paid ? ` · ${inr(target - paid)} to go` : ''}`} v={paid} limit={target} color="var(--color-save)" atLeast calm />
       <div className="flex gap-2 items-center text-sm">
         {cash === null && tgt === null && <>
           <button className="btn-g flex-1" onClick={() => setCash('')}>+ Cash to Mom</button>
@@ -81,7 +81,6 @@ function MomCard({ s, m }: { s: P['s']; m: string }) {
           <button className="btn-g px-3" aria-label="Cancel" onClick={() => setTgt(null)}>✕</button>
         </>}
       </div>
-      {target > 0 && paid < target && cash === null && tgt === null && <p className="text-[13px] mut">{inr(target - paid)} still to give. Tickets or her bills count too: set their category to To Mom.</p>}
     </div>
   )
 }

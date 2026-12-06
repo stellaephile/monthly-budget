@@ -36,7 +36,7 @@ export default function RuleMaker({ s }: { s: State }) {
         ))}
       </AnimatePresence>
       <button className="btn-g" onClick={() => { setR(blank()); setPast(true) }}>+ New rule</button>
-      {!rules.length && <button className="text-left text-[13px] mut underline" onClick={() => { setR({ id: uid(), min: 50, max: 100, from: '10:00', to: '12:00', days: 'all', cat: 'Taxi / auto', on: true }); setNewCat('Taxi / auto'); setPast(true) }}>Example: ₹50–100 between 10:00 and 12:00 → Taxi / auto</button>}
+      {!rules.length && <button className="text-left text-[13px] mut underline min-h-11" onClick={() => { setR({ id: uid(), min: 50, max: 100, from: '10:00', to: '12:00', days: 'all', cat: 'Taxi / auto', on: true }); setNewCat('Taxi / auto'); setPast(true) }}>Example: ₹50–100 between 10:00 and 12:00 → Taxi / auto</button>}
       {msg && <p className="text-sm">{msg}</p>}
       <Sheet open={!!r} onClose={() => setR(null)} title={rules.some(x => x.id === r?.id) ? 'Edit rule' : 'New rule'} foot={r && <button className="btn-ink w-full disabled:opacity-35" disabled={(r.days === 'dates' && !(r.dates || []).length) || !(r.text || r.min != null || r.max != null || r.from || r.to || r.days !== 'all')} onClick={save}>Save rule</button>}>
         {r && <div className="grid gap-3.5">
@@ -50,7 +50,7 @@ export default function RuleMaker({ s }: { s: State }) {
           <Seg id="days" value={r.days} onChange={v => up({ days: v })} options={[['all', 'Any day'], ['wk', 'Weekdays'], ['we', 'Weekends'], ['dates', 'Dates']]} />
           {r.days === 'dates' && <div className="grid gap-2">
             <input className="field" type="date" aria-label="Add a date" onChange={e => { const d = e.target.value; if (d && !(r.dates || []).includes(d)) up({ dates: [...(r.dates || []), d].sort() }); e.target.value = '' }} />
-            <div className="flex flex-wrap gap-1.5">{(r.dates || []).map(d => <button key={d} className="px-3 min-h-9 rounded-full text-sm bg-ink text-white dark:bg-white dark:text-ink" onClick={() => up({ dates: (r.dates || []).filter(x => x !== d) })}>{+d.slice(8)}/{+d.slice(5, 7)}/{d.slice(2, 4)} ✕</button>)}{!(r.dates || []).length && <span className="mut text-[13px]">Pick one or more dates above.</span>}</div>
+            <div className="flex flex-wrap gap-1.5">{(r.dates || []).map(d => <button key={d} className="px-3 min-h-11 rounded-full text-sm bg-ink text-white dark:bg-white dark:text-ink" onClick={() => up({ dates: (r.dates || []).filter(x => x !== d) })}>{+d.slice(8)}/{+d.slice(5, 7)}/{d.slice(2, 4)} ✕</button>)}{!(r.dates || []).length && <span className="mut text-[13px]">Pick one or more dates above.</span>}</div>
           </div>}
           <label className="grid gap-1"><span className="lbl">Label as</span>
             <select className="field" value={newCat ? '__new' : r.cat} onChange={e => { if (e.target.value === '__new') setNewCat(' '); else { setNewCat(''); up({ cat: e.target.value }) } }}>

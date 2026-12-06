@@ -25,9 +25,9 @@ export function Bar({ label, v, max, color, right, sub }: { label: string; v: nu
   )
 }
 
-export function Meter({ label, v, limit, color, atLeast }: { label: string; v: number; limit: number; color: string; atLeast?: boolean }) {
+export function Meter({ label, v, limit, color, atLeast, calm }: { label: string; v: number; limit: number; color: string; atLeast?: boolean; calm?: boolean }) {
   const p = limit ? Math.min(1.25, v / limit) : 0
-  const bad = atLeast ? v < limit : v > limit
+  const bad = !calm && (atLeast ? v < limit : v > limit)
   return (
     <div>
       <div className="flex justify-between text-sm mb-1 gap-2"><span>{label}</span><span className="tabular-nums"><b className={bad ? 'text-bad' : ''}>{inr(v)}</b> <span className="mut">/ {atLeast ? 'at least ' : ''}{inr(limit)}</span></span></div>

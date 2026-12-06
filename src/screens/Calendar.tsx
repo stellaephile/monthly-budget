@@ -45,7 +45,7 @@ export default function Calendar(p: P) {
   const { s, m, M, sv, go, setDay } = p
   if (!M) return <Skeleton />
   const view = <Seg id="calview" value={s.calView} onChange={v => store.set(x => { x.calView = v })} options={[['month', '1st – 31st'], ['cycle', 'Card cycle']]} />
-  if (s.calView === 'cycle') return <div className="grid gap-4"><div className="md:col-span-2">{view}</div><div className="grid gap-6 md:grid-cols-2"><Cycle s={s} m={m} sv={sv} go={go} setDay={setDay} /></div></div>
+  if (s.calView === 'cycle') return <div className="grid gap-4"><div className="md:col-span-2">{view}</div><div className="grid gap-4 md:grid-cols-2"><Cycle s={s} m={m} sv={sv} go={go} setDay={setDay} /></div></div>
   const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate(), first = (new Date(y, mo - 1, 1).getDay() + 6) % 7
   const vals = Object.values(M.days), mx = Math.max(1, ...vals), daily = sv / n, td = today()
   const busy = Object.entries(M.days).sort((a, b) => b[1] - a[1])[0]
@@ -53,7 +53,7 @@ export default function Calendar(p: P) {
   const tmx = Math.max(sv, ...M.trend.map(t => t.v), 1)
   return (
     <div className="grid gap-4">{view}
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2">
       <section>
         <div className="grid grid-cols-7 gap-1 text-center">
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <div key={i} className="lbl pb-1">{d}</div>)}
