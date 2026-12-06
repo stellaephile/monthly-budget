@@ -11,6 +11,7 @@ import Calendar from './screens/Calendar'
 import Add from './screens/Add'
 import Spends from './screens/Spends'
 import Settings from './screens/Settings'
+import Welcome from './screens/Welcome'
 
 export type Tab = 'home' | 'calendar' | 'add' | 'spends' | 'prefs'
 const TABS: [Tab, string, string][] = [['home', 'Home', 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'], ['calendar', 'Calendar', 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4'], ['add', 'Add', ''], ['spends', 'Spends', 'M4 6h16M4 12h16M4 18h10'], ['prefs', 'Settings', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']]
@@ -26,7 +27,8 @@ export default function App() {
   useEffect(() => { const f = () => setTab((location.hash.slice(1) as Tab) || 'home'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   const go = (t: Tab) => { history.replaceState(null, '', '#' + t); setTab(t) }
   // first open: no data this month -> Add
-  useEffect(() => { if (store.ready()) pairBills() }, [store.ready()])
+  useEffect(() => { if (store.ready()) { pairBills(); if (!s.onboarded && s.tx.length) store.set(x => { x.onboarded = true }) } }, [store.ready()])
+  const welcome = store.ready() && !s.onboarded && !s.tx.length
   useEffect(() => { if (store.ready() && !location.hash) { if (!s.tx.some(t => t.date.startsWith(m))) go('add') } }, [store.ready()])
   useEffect(() => { let live = true; (async () => { try { await load(s); const r = await monthQ(m); if (live) { setMonth(r); setErr('') } } catch (e: any) { if (live) setErr('The DuckDB engine could not start: ' + (e?.message || e)) } })(); return () => { live = false } }, [s, m])
 
@@ -37,6 +39,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <AnimatePresence>{welcome && <Welcome done={() => go('add')} />}</AnimatePresence>
       <div className="h-full flex flex-col max-w-3xl mx-auto">
         <header className="px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3">
           <div className="flex items-center justify-between mb-2">

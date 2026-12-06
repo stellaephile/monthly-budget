@@ -6,7 +6,7 @@ import type { Rule } from './rules'
 export type Tx = { id: string; date: string; merchant: string; amt: number; type: 'debit' | 'credit'; cat: string; src: string; ex?: boolean; dup?: boolean; part?: boolean; note?: string; time?: string; bill?: string; back?: number; backOn?: string }
 export type Fixed = { name: string; amt: number; kind: 'save' | 'need' }
 export type Mom = { target: number; names: string; months: Record<string, number> }
-export type State = { cycle: number; calView: 'month' | 'cycle'; mom: Mom; income: number; tx: Tx[]; custom: { name: string; kind: Kind }[]; fixed: Fixed[]; split: { need: number; want: number; buf: number }; ace: boolean; rules: Rule[] }
+export type State = { onboarded?: boolean; cycle: number; calView: 'month' | 'cycle'; mom: Mom; income: number; tx: Tx[]; custom: { name: string; kind: Kind }[]; fixed: Fixed[]; split: { need: number; want: number; buf: number }; ace: boolean; rules: Rule[] }
 
 const blank: State = { cycle: 18, calView: 'month', mom: { target: 0, names: '', months: {} }, income: 0, tx: [], custom: [], fixed: [], split: { need: 60, want: 30, buf: 10 }, ace: true, rules: [] }
 let S: State = blank, ready = false, ver = 0
