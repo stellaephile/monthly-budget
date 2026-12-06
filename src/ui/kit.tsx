@@ -18,7 +18,7 @@ export function Bar({ label, v, max, color, right, sub }: { label: string; v: nu
     <div className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_auto] items-center gap-2.5 text-[15px]">
       <span className="truncate" style={{ color }}>{label}{sub && <span className="mut text-xs ml-1">{sub}</span>}</span>
       <span className="h-5 rounded bg-black/5 dark:bg-white/8 overflow-hidden">
-        <motion.i className="block h-full rounded" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${Math.max(1, v / (max || 1) * 100)}%` }} transition={{ duration: .5, ease: 'easeOut' }} />
+        <motion.i className="block h-full rounded" style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${color} 55%, var(--color-bg)), ${color})` }} initial={{ width: 0 }} animate={{ width: `${Math.max(1, v / (max || 1) * 100)}%` }} transition={{ duration: .5, ease: 'easeOut' }} />
       </span>
       <span className="text-right tabular-nums font-bold whitespace-nowrap min-w-[4.5rem]">{right ?? inr(v)}</span>
     </div>
@@ -32,7 +32,7 @@ export function Meter({ label, v, limit, color, atLeast, calm }: { label: string
     <div>
       <div className="flex justify-between text-sm mb-1 gap-2"><span>{label}</span><span className="tabular-nums"><b className={bad ? 'text-bad' : ''}>{inr(v)}</b> <span className="mut">/ {atLeast ? 'at least ' : ''}{inr(limit)}</span></span></div>
       <div className="relative h-2.5 rounded-full bg-black/6 dark:bg-white/10">
-        <motion.i className="absolute inset-y-0 left-0 rounded-full" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${p / 1.25 * 100}%` }} transition={{ duration: .5 }} />
+        <motion.i className="absolute inset-y-0 left-0 rounded-full" style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${color} 55%, var(--color-bg)), ${color})` }} initial={{ width: 0 }} animate={{ width: `${p / 1.25 * 100}%` }} transition={{ duration: .5 }} />
         <em className="absolute -inset-y-1 w-0.5 bg-current" style={{ left: '80%' }} />
       </div>
     </div>

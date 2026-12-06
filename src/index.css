@@ -4,16 +4,18 @@
 @theme {
   --font-sans: Mukta, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: Eczar, Georgia, serif;
-  /* Lotus dawn: lotus pink, gold, leaf green on warm cream, deep maroon ink */
-  --color-y: #C8416E;
-  --color-y2: #F9DCE5;
-  --color-ink: #3A1424;
-  --color-need: #3F7D5C;
-  --color-want: #D9577F;
-  --color-save: #B8862A;
-  --color-bad: #A82850;
-  --color-bg: #FBF5EF;
-  --color-sheet: #FFFDFB;
+  /* Lotus pond: pond teal leads, lotus pink as accent, gold for Mom/savings, deep green ink on pale green-white */
+  --color-y: #24786C;
+  --color-y2: #E1F0EA;
+  --color-p: #E07AA0;
+  --color-p2: #FBE3EC;
+  --color-ink: #183330;
+  --color-need: #2E8A7E;
+  --color-want: #E07AA0;
+  --color-save: #B8923A;
+  --color-bad: #C2477A;
+  --color-bg: #F4F7F4;
+  --color-sheet: #FBFDFB;
 }
 @layer base {
 :root { color-scheme: light dark; -webkit-tap-highlight-color: transparent; }
@@ -21,8 +23,8 @@ html, body, #root { height: 100%; }
 body { margin: 0; background: var(--color-bg); color: var(--color-ink); overscroll-behavior: none; font-family: var(--font-sans); }
 h1, h2, .font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
 @media (prefers-color-scheme: dark) {
-  :root { --color-y: #F07CA0; --color-y2: #4A1F31; --color-need: #7DBB98; --color-want: #F07CA0; --color-save: #E3B85A; --color-bad: #FF8FAE; --color-bg: #1B1015; --color-sheet: #26171E; }
-  body { color: #F6E9EE; }
+  :root { --color-y: #5CC2B3; --color-y2: #1C3431; --color-p: #F29BBB; --color-p2: #3A2230; --color-need: #5CC2B3; --color-want: #F29BBB; --color-save: #E0C06A; --color-bad: #FF8FB4; --color-bg: #0F1B1A; --color-sheet: #172624; }
+  body { color: #E8F2EF; }
 }
 input, select, textarea, button { font: inherit; color: inherit; }
 input, select, textarea { font-size: 16px; }
@@ -30,7 +32,8 @@ input, select, textarea { font-size: 16px; }
 @utility card { @apply rounded-2xl border border-ink/8 bg-white/60 dark:bg-white/4 dark:border-white/10; }
 @utility field { @apply w-full rounded-xl border border-black/12 dark:border-white/15 bg-transparent px-3 py-2.5 min-h-11 outline-none focus:border-ink dark:focus:border-white; }
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 min-h-11 font-semibold active:scale-[.97] transition; }
-@utility btn-y { @apply btn bg-y text-white dark:text-ink; }
+@utility btn-y { @apply btn text-white dark:text-ink; background: linear-gradient(135deg, color-mix(in srgb, var(--color-y) 80%, #6fc7b5), var(--color-y)); }
+@utility glow { background: linear-gradient(135deg, var(--color-p2), var(--color-y2)); }
 @utility btn-ink { @apply btn bg-ink text-white dark:bg-white dark:text-ink; }
 @utility btn-g { @apply btn border border-black/12 dark:border-white/15; }
 @utility mut { @apply text-ink/60 dark:text-white/60; }

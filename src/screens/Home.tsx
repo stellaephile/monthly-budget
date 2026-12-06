@@ -48,7 +48,7 @@ function BackupNudge({ s, go }: { s: P['s']; go: P['go'] }) {
   const last = s.lastBackup ? +new Date(s.lastBackup) : 0, days = Math.floor((Date.now() - last) / 864e5)
   if (s.tx.length < 5 || days < 30 || (s.snooze && Date.now() < +new Date(s.snooze))) return null
   return (
-    <div className="card p-3 flex items-center gap-3 !bg-y2">
+    <div className="card p-3 flex items-center gap-3 glow">
       <span className="flex-1 text-[14px]"><b>Back up your data.</b> {last ? `Last backup ${days} days ago.` : 'No backup yet.'} It lives only on this phone.</span>
       <button className="btn-ink px-3" onClick={() => backup()}>Back up</button>
       <button className="btn px-2 min-w-11 mut" aria-label="Remind me in a week" onClick={() => store.set(x => { x.snooze = new Date(Date.now() + 7 * 864e5).toISOString() })}>✕</button>
