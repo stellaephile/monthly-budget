@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Shreem',
         short_name: 'Shreem',
         description: 'See where your money went each month. Data stays on your phone.',
-        theme_color: '#ffd84a',
-        background_color: '#ffffff',
+        theme_color: '#FBF5EF',
+        background_color: '#FBF5EF',
         display: 'standalone',
         start_url: './',
         scope: './',
@@ -27,7 +27,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         globIgnores: ['**/tess/**', '**/*.wasm'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [

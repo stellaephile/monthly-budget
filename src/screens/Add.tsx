@@ -61,7 +61,7 @@ export default function Add({ s, m, go, setM }: P & { setM: (m: string) => void 
         ) : rows ? (
           <motion.div key="rev" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="grid gap-2">
             <div className="flex justify-between items-baseline"><b>Check {rows.length} rows</b><span className="mut text-[13px]">Untick wrong ones, fix any value</span></div>
-            {(dropped > 0 || rows.some(r => r.why)) && <p className="text-[13px] rounded-lg bg-y/30 px-3 py-2">{dropped > 0 && `${dropped} row${dropped > 1 ? 's' : ''} repeated across screenshots removed. `}{rows.some(r => r.why) && `${rows.filter(r => r.why).length} already saved, left unticked.`}</p>}
+            {(dropped > 0 || rows.some(r => r.why)) && <p className="text-[13px] rounded-lg bg-y2 px-3 py-2">{dropped > 0 && `${dropped} row${dropped > 1 ? 's' : ''} repeated across screenshots removed. `}{rows.some(r => r.why) && `${rows.filter(r => r.why).length} already saved, left unticked.`}</p>}
             <div className="grid gap-1.5 max-h-[45dvh] scroll-y">
               {rows.map((r, i) => (
                 <div key={i} className={'card p-2 grid grid-cols-[auto_minmax(0,1fr)_6.5rem] gap-2 items-center ' + (r.on ? '' : 'opacity-40')}>

@@ -70,7 +70,7 @@ export default function Calendar(p: P) {
             )
           })}
         </div>
-        <p className="mut text-[13px] mt-2">{busy ? `Biggest day ${busy[0]} ${MN[mo - 1]}: ${inr(busy[1])}. Weekends ${inr(we)}, weekdays ${inr(wk)}. Orange = over twice the daily ${inr(daily)}. Tap a day to see it.` : 'No spending this month yet.'}</p>
+        <p className="mut text-[13px] mt-2">{busy ? `Biggest day ${busy[0]} ${MN[mo - 1]}: ${inr(busy[1])}. Weekends ${inr(we)}, weekdays ${inr(wk)}. Pink = over twice the daily ${inr(daily)}. Tap a day to see it.` : 'No spending this month yet.'}</p>
       </section>
       <section className="grid gap-2 content-start">
         <h2 className="font-bold">Month to month</h2>

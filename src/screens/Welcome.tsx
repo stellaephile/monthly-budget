@@ -16,17 +16,17 @@ export default function Welcome({ done }: { done: () => void }) {
     catch { setErr('That file is not a budget backup. Pick the budget-backup.json you saved.') }
   }
   return (
-    <motion.div className="fixed inset-0 z-[60] bg-white dark:bg-[#0e1216] flex flex-col px-6 pt-[max(28px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] max-w-xl mx-auto"
+    <motion.div className="fixed inset-0 z-[60] bg-bg flex flex-col px-6 pt-[max(28px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] max-w-xl mx-auto"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="flex-1 min-h-0 scroll-y grid content-center gap-7">
         <div className="grid gap-3">
-          <div className="flex items-center gap-3"><img src="icon-192.png" alt="" className="w-14 h-14 rounded-2xl" /><span className="text-2xl font-extrabold tracking-tight">Shreem</span></div>
+          <div className="flex items-center gap-3"><img src="icon-192.png" alt="" className="w-14 h-14 rounded-2xl" /><span className="font-display text-[26px] font-bold text-y">Shreem</span></div>
           <h1 className="text-[30px] leading-[1.1] font-extrabold tracking-tight text-balance">See where your money goes, every month.</h1>
         </div>
         <ul className="grid gap-4">
           {pts.map(([d, t], i) => (
             <motion.li key={i} className="flex gap-3 items-start text-[15px]" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 + i * .07 }}>
-              <span className="w-9 h-9 shrink-0 rounded-xl bg-y/45 grid place-items-center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d={d} /></svg></span>
+              <span className="w-9 h-9 shrink-0 rounded-xl bg-y2 text-y grid place-items-center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d={d} /></svg></span>
               <span className="pt-1.5 text-pretty">{t}</span>
             </motion.li>
           ))}

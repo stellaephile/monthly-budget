@@ -1,28 +1,38 @@
 @import "tailwindcss";
+@import "./fonts.css";
 @custom-variant dark (@media (prefers-color-scheme: dark));
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  --color-y: #ffd84a;
-  --color-ink: #101418;
-  --color-need: #3d6fb6;
-  --color-want: #e0661f;
-  --color-save: #1f8a5b;
-  --color-bad: #c8322a;
+  --font-sans: Mukta, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: Eczar, Georgia, serif;
+  /* Lotus dawn: lotus pink, gold, leaf green on warm cream, deep maroon ink */
+  --color-y: #C8416E;
+  --color-y2: #F9DCE5;
+  --color-ink: #3A1424;
+  --color-need: #3F7D5C;
+  --color-want: #D9577F;
+  --color-save: #B8862A;
+  --color-bad: #A82850;
+  --color-bg: #FBF5EF;
+  --color-sheet: #FFFDFB;
 }
 @layer base {
 :root { color-scheme: light dark; -webkit-tap-highlight-color: transparent; }
 html, body, #root { height: 100%; }
-body { margin: 0; background: #fff; color: #101418; overscroll-behavior: none; }
-@media (prefers-color-scheme: dark) { body { background: #0e1216; color: #eef1f4; } :root { --color-need: #7fa9e6; --color-want: #ff9a5c; --color-save: #4fcf95; --color-bad: #ff6b5e; } }
+body { margin: 0; background: var(--color-bg); color: var(--color-ink); overscroll-behavior: none; font-family: var(--font-sans); }
+h1, h2, .font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+@media (prefers-color-scheme: dark) {
+  :root { --color-y: #F07CA0; --color-y2: #4A1F31; --color-need: #7DBB98; --color-want: #F07CA0; --color-save: #E3B85A; --color-bad: #FF8FAE; --color-bg: #1B1015; --color-sheet: #26171E; }
+  body { color: #F6E9EE; }
+}
 input, select, textarea, button { font: inherit; color: inherit; }
 input, select, textarea { font-size: 16px; }
 }
-@utility card { @apply rounded-2xl border border-black/8 dark:border-white/10; }
+@utility card { @apply rounded-2xl border border-ink/8 bg-white/60 dark:bg-white/4 dark:border-white/10; }
 @utility field { @apply w-full rounded-xl border border-black/12 dark:border-white/15 bg-transparent px-3 py-2.5 min-h-11 outline-none focus:border-ink dark:focus:border-white; }
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 min-h-11 font-semibold active:scale-[.97] transition; }
-@utility btn-y { @apply btn bg-y text-ink; }
+@utility btn-y { @apply btn bg-y text-white dark:text-ink; }
 @utility btn-ink { @apply btn bg-ink text-white dark:bg-white dark:text-ink; }
 @utility btn-g { @apply btn border border-black/12 dark:border-white/15; }
-@utility mut { @apply text-black/55 dark:text-white/55; }
+@utility mut { @apply text-ink/60 dark:text-white/60; }
 @utility lbl { @apply text-[13px] mut; }
 .scroll-y { overflow-y: auto; -webkit-overflow-scrolling: touch; }

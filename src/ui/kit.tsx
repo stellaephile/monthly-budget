@@ -59,7 +59,7 @@ export function Sheet({ open, onClose, children, title, foot }: { open: boolean;
       {open && (
         <>
           <motion.div className="fixed inset-0 z-40 bg-black/35" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
-          <motion.div role="dialog" aria-label={title} className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] rounded-t-3xl bg-white dark:bg-[#171c22] flex flex-col max-w-xl mx-auto"
+          <motion.div role="dialog" aria-label={title} className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] rounded-t-3xl bg-sheet flex flex-col max-w-xl mx-auto"
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 420, damping: 40 }}
             drag="y" dragControls={dc} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }} onDragEnd={(_, i) => { if (i.offset.y > 100 || i.velocity.y > 500) onClose() }}>
             <div className="pt-3 pb-2 px-5 touch-none cursor-grab" onPointerDown={e => dc.start(e)}>

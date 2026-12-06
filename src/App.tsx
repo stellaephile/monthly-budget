@@ -48,7 +48,7 @@ export default function App() {
             <button className="btn px-2 min-w-11" aria-label="Next month" disabled={m >= thisMonth()} style={{ opacity: m >= thisMonth() ? .3 : 1 }} onClick={() => setM(addMonth(m, 1))}>›</button>
           </div>
           <div className="grid grid-cols-[1.3fr_1fr_1fr] rounded-2xl overflow-hidden card">
-            <div className="bg-y text-ink px-4 py-3"><div className="text-xs font-semibold">Spent</div><Num v={net} className="text-[28px] leading-tight font-extrabold tracking-tight" /></div>
+            <div className="bg-y2 px-4 py-3"><div className="text-xs font-semibold">Spent</div><Num v={net} className="font-display text-[28px] leading-tight font-bold tracking-tight" /></div>
             <div className="px-3 py-3 border-l border-black/8 dark:border-white/10"><div className="lbl">Left</div><b className={'text-lg tabular-nums ' + (left < 0 ? 'text-bad' : '')}>{left < 0 ? '-' : ''}<Num v={Math.abs(left)} /></b></div>
             <div className="px-3 py-3 border-l border-black/8 dark:border-white/10"><div className="lbl">{s.ace ? 'ACE cashback' : 'Wants'}</div><b className="text-lg tabular-nums">{s.ace ? <Num v={cashback(sp)} /> : (sv ? Math.round((M?.byKind.want || 0) / sv * 100) : 0) + '%'}</b></div>
           </div>
@@ -65,15 +65,15 @@ export default function App() {
             </motion.div>
           </AnimatePresence>
         </main>
-        <nav className="fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-[#0e1216]/90 backdrop-blur border-t border-black/8 dark:border-white/10 pb-[env(safe-area-inset-bottom)]" aria-label="Sections">
+        <nav className="fixed bottom-0 inset-x-0 z-30 bg-bg/90 backdrop-blur border-t border-black/8 dark:border-white/10 pb-[env(safe-area-inset-bottom)]" aria-label="Sections">
           <div className="max-w-3xl mx-auto flex items-end justify-around px-2">
             {TABS.map(([k, l, d]) => k === 'add' ? (
-              <button key={k} onClick={() => go('add')} aria-label="Add screenshots" className="-mt-5 mb-1.5 h-15 w-15 rounded-full bg-y text-ink shadow-lg grid place-items-center active:scale-95 transition">
+              <button key={k} onClick={() => go('add')} aria-label="Add screenshots" className="-mt-5 mb-1.5 h-15 w-15 rounded-full bg-y text-white dark:text-ink shadow-[0_6px_18px_-4px_color-mix(in_srgb,var(--color-y)_60%,transparent)] grid place-items-center active:scale-95 transition">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
               </button>
             ) : (
               <button key={k} onClick={() => go(k)} aria-current={tab === k ? 'page' : undefined} className={'relative flex flex-col items-center gap-0.5 pt-2 pb-1.5 min-w-14 text-[11px] font-semibold ' + (tab === k ? '' : 'mut')}>
-                {tab === k && <motion.span layoutId="tabpill" className="absolute top-1 h-8 w-12 rounded-full bg-y/45" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+                {tab === k && <motion.span layoutId="tabpill" className="absolute top-1 h-8 w-12 rounded-full bg-y2" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
                 <svg className="relative" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round"><path d={d} /></svg>
                 <span className="relative">{l}</span>
               </button>

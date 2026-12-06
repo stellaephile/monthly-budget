@@ -57,7 +57,7 @@ export default function RuleMaker({ s }: { s: State }) {
               {allCats(s).map(c => <option key={c}>{c}</option>)}<option value="__new">+ New category…</option>
             </select></label>
           {newCat && <input className="field" autoFocus placeholder="New category name" value={newCat.trimStart()} onChange={e => setNewCat(e.target.value || ' ')} />}
-          <div className="rounded-xl bg-y/30 px-3 py-2 text-[14px]"><b>{describe({ ...r, cat: newCat.trim() || r.cat })}</b><br />{hits.length} past transaction{hits.length === 1 ? '' : 's'} match{hits.length > 0 && ': ' + hits.slice(0, 3).map(t => `${t.merchant} ₹${t.amt}`).join(', ') + (hits.length > 3 ? '…' : '')}. Only spends with a time can match a time rule.{r.from && r.to && r.from > r.to ? ' Runs past midnight.' : ''}</div>
+          <div className="rounded-xl bg-y2 px-3 py-2 text-[14px]"><b>{describe({ ...r, cat: newCat.trim() || r.cat })}</b><br />{hits.length} past transaction{hits.length === 1 ? '' : 's'} match{hits.length > 0 && ': ' + hits.slice(0, 3).map(t => `${t.merchant} ₹${t.amt}`).join(', ') + (hits.length > 3 ? '…' : '')}. Only spends with a time can match a time rule.{r.from && r.to && r.from > r.to ? ' Runs past midnight.' : ''}</div>
           <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="w-5 h-5 accent-ink" checked={past} onChange={e => setPast(e.target.checked)} />Also relabel past matches</label>
         </div>}
       </Sheet>
