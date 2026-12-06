@@ -1,0 +1,23 @@
+import { store, Tx, kindOf } from './store'
+import { guess } from './cats'
+import { uid } from './fmt'
+import type { Row } from './parse'
+
+export function addRows(rows: Row[], src: string) {
+  let n = 0
+  store.set(s => {
+    for (const r of rows) {
+      const amt = Math.abs(+r.amount); if (!amt || !r.date) continue
+      const merchant = String(r.merchant || 'Unknown').slice(0, 80)
+      let cat = guess(merchant); if (r.type === 'credit' && cat !== 'Card bill payment') cat = 'Refund & cashback'
+      if (s.tx.some(t => t.date === r.date && t.merchant === merchant && t.amt === amt && t.src === src)) continue
+      s.tx.push({ id: uid(), date: r.date, merchant, amt, type: r.type, cat, src }); n++
+    }
+    // same day + amount on two sources (CRED mirrors card spends): keep the card's row
+    const g: Record<string, Tx[]> = {}
+    for (const t of s.tx) if (t.type === 'debit' && kindOf(s, t.cat) !== 'skip') (g[t.date + '|' + Math.round(t.amt)] ||= []).push(t)
+    for (const k in g) { const a = g[k]; if (a.length > 1 && new Set(a.map(t => t.src)).size > 1) { const keep = a.find(t => t.src === 'Axis ACE') || a[0]; for (const t of a) if (t !== keep && !t.dup) { t.ex = true; t.dup = true } } }
+  })
+  return n
+}
+export const update = (id: string, f: (t: Tx) => void) => store.set(s => { const t = s.tx.find(x => x.id === id); if (t) f(t) })

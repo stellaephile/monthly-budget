@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@custom-variant dark (@media (prefers-color-scheme: dark));
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --color-y: #ffd84a;
+  --color-ink: #101418;
+  --color-need: #3d6fb6;
+  --color-want: #e0661f;
+  --color-save: #1f8a5b;
+  --color-bad: #c8322a;
+}
+@layer base {
+:root { color-scheme: light dark; -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; }
+body { margin: 0; background: #fff; color: #101418; overscroll-behavior: none; }
+@media (prefers-color-scheme: dark) { body { background: #0e1216; color: #eef1f4; } :root { --color-need: #7fa9e6; --color-want: #ff9a5c; --color-save: #4fcf95; --color-bad: #ff6b5e; } }
+input, select, textarea, button { font: inherit; color: inherit; }
+input, select, textarea { font-size: 16px; }
+}
+@utility card { @apply rounded-2xl border border-black/8 dark:border-white/10; }
+@utility field { @apply w-full rounded-xl border border-black/12 dark:border-white/15 bg-transparent px-3 py-2.5 min-h-11 outline-none focus:border-ink dark:focus:border-white; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 min-h-11 font-semibold active:scale-[.97] transition; }
+@utility btn-y { @apply btn bg-y text-ink; }
+@utility btn-ink { @apply btn bg-ink text-white dark:bg-white dark:text-ink; }
+@utility btn-g { @apply btn border border-black/12 dark:border-white/15; }
+@utility mut { @apply text-black/55 dark:text-white/55; }
+@utility lbl { @apply text-[13px] mut; }
+.scroll-y { overflow-y: auto; -webkit-overflow-scrolling: touch; }
