@@ -20,10 +20,7 @@ export function addRows(rows: Row[], src: string, force = false) {
       s.tx.push({ id: uid(), date: r.date, merchant, amt, type: r.type, cat, src, ...(r.time ? { time: r.time } : {}) }); n++
     }
     pairBillsIn(s)
-    // same day + amount on two sources (CRED mirrors card spends): keep the card's row
-    const g: Record<string, Tx[]> = {}
-    for (const t of s.tx) if (t.type === 'debit' && kindOf(s, t.cat) !== 'skip') (g[t.date + '|' + Math.round(t.amt) + '|' + (t.time || '')] ||= []).push(t)
-    for (const k in g) { const a = g[k]; if (a.length > 1 && new Set(a.map(t => t.src)).size > 1) { const keep = a.find(t => t.src === 'Axis ACE') || a[0]; for (const t of a) if (t !== keep && !t.dup) { t.ex = true; t.dup = true } } }
+    crossDupes(s)
   })
   return n
 }
@@ -42,7 +39,21 @@ function pairBillsIn(s: State) {
   }
   return n
 }
-export function pairBills() { let n = 0; store.set(s => { n = pairBillsIn(s) }); return n }
+// A card spend shows in CRED (with a time) and on the Axis statement (no time, maybe a day apart). Count it once: keep the card's row.
+function crossDupes(s: State) {
+  let n = 0
+  const used = new Set<string>()
+  const live = (t: Tx) => t.type === 'debit' && !t.part && kindOf(s, t.cat) !== 'skip' && !t.bill
+  for (const c of s.tx) {
+    if (c.src !== 'Axis ACE' || !live(c)) continue
+    const o = s.tx.filter(t => t.src !== 'Axis ACE' && live(t) && !used.has(t.id) && !(t.ex && !t.dup) && Math.abs(t.amt - c.amt) < 1 && days(t.date, c.date) <= 1)
+      .sort((a, b) => days(a.date, c.date) - days(b.date, c.date))[0]
+    if (!o) continue
+    used.add(o.id); if (!o.ex) { o.ex = true; o.dup = true; n++ }
+  }
+  return n
+}
+export function pairBills() { let n = 0; store.set(s => { n = pairBillsIn(s) + crossDupes(s) }); return n }
 // office paid back: less than spent -> the gap becomes your own spend
 export function gotBack(id: string, amt: number, date: string) {
   store.set(s => { const me = s.tx.find(t => t.id === id); if (!me) return

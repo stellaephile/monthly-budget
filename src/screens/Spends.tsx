@@ -68,6 +68,10 @@ function Edit({ t, close }: { t: Tx; close: () => void }) {
         : <div className="card p-3 grid gap-2"><span className="text-sm">Not counted as your spending. Waiting for office to pay it back.</span>
             <div className="flex gap-2"><input className="field" type="number" inputMode="decimal" aria-label="Amount paid back" value={bk} onChange={e => setBk(e.target.value)} /><button className="btn-ink whitespace-nowrap" onClick={() => gotBack(t.id, +bk || 0, today())}>Got it back</button></div>
             <span className="text-[12px] mut">Got less? Type what came. The rest counts as your spend.</span></div>)}
+      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2">
+        <label className="grid gap-1"><span className="lbl">Amount (₹)</span><input className="field tabular-nums" type="number" inputMode="decimal" defaultValue={t.amt} key={t.id + t.amt} onBlur={e => { const v = Math.round(+e.target.value * 100) / 100; if (v > 0 && v !== t.amt) update(t.id, x => { x.amt = v }) }} /></label>
+        <label className="grid gap-1"><span className="lbl">Date</span><input className="field" type="date" defaultValue={t.date} key={t.id + t.date} onBlur={e => { const v = e.target.value; if (v && v !== t.date) update(t.id, x => { x.date = v }) }} /></label>
+      </div>
       <label className="grid gap-1"><span className="lbl">Note</span><input className="field" defaultValue={t.note || ''} placeholder="e.g. birthday gift" onBlur={e => update(t.id, x => { x.note = e.target.value.trim().slice(0, 120) })} /></label>
       <AnimatePresence>{split && (
         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
