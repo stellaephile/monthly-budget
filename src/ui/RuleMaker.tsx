@@ -38,7 +38,7 @@ export default function RuleMaker({ s }: { s: State }) {
       <button className="btn-g" onClick={() => { setR(blank()); setPast(true) }}>+ New rule</button>
       {!rules.length && <button className="text-left text-[13px] mut underline" onClick={() => { setR({ id: uid(), min: 50, max: 100, from: '10:00', to: '12:00', days: 'all', cat: 'Taxi / auto', on: true }); setNewCat('Taxi / auto'); setPast(true) }}>Example: ₹50–100 between 10:00 and 12:00 → Taxi / auto</button>}
       {msg && <p className="text-sm">{msg}</p>}
-      <Sheet open={!!r} onClose={() => setR(null)} title={rules.some(x => x.id === r?.id) ? 'Edit rule' : 'New rule'}>
+      <Sheet open={!!r} onClose={() => setR(null)} title={rules.some(x => x.id === r?.id) ? 'Edit rule' : 'New rule'} foot={r && <button className="btn-ink w-full disabled:opacity-35" disabled={(r.days === 'dates' && !(r.dates || []).length) || !(r.text || r.min != null || r.max != null || r.from || r.to || r.days !== 'all')} onClick={save}>Save rule</button>}>
         {r && <div className="grid gap-3.5">
           <label className="grid gap-1"><span className="lbl">Name contains (optional)</span><input className="field" placeholder="e.g. Rapido, or a person's name" value={r.text || ''} onChange={e => up({ text: e.target.value })} /></label>
           <div className="grid grid-cols-2 gap-2">
@@ -59,7 +59,6 @@ export default function RuleMaker({ s }: { s: State }) {
           {newCat && <input className="field" autoFocus placeholder="New category name" value={newCat.trimStart()} onChange={e => setNewCat(e.target.value || ' ')} />}
           <div className="rounded-xl bg-y/30 px-3 py-2 text-[14px]"><b>{describe({ ...r, cat: newCat.trim() || r.cat })}</b><br />{hits.length} past transaction{hits.length === 1 ? '' : 's'} match{hits.length > 0 && ': ' + hits.slice(0, 3).map(t => `${t.merchant} ₹${t.amt}`).join(', ') + (hits.length > 3 ? '…' : '')}. Only spends with a time can match a time rule.{r.from && r.to && r.from > r.to ? ' Runs past midnight.' : ''}</div>
           <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="w-5 h-5 accent-ink" checked={past} onChange={e => setPast(e.target.checked)} />Also relabel past matches</label>
-          <button className="btn-ink" disabled={(r.days === 'dates' && !(r.dates || []).length) || !(r.text || r.min != null || r.max != null || r.from || r.to || r.days !== 'all')} onClick={save}>Save rule</button>
         </div>}
       </Sheet>
     </section>

@@ -33,7 +33,7 @@ export default function Spends({ s, m, M, day, setDay, go }: P) {
                 {ts.map(t => (
                   <motion.button layout key={t.id} onClick={() => setOpen(t.id)} className={'w-full flex items-center gap-3 px-3 py-2.5 text-left min-h-14 ' + (counted(s, t) || (t.type === 'credit' && !t.ex) ? '' : 'opacity-45')}>
                     <i className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: kindColor(kindOf(s, t.cat)) }} />
-                    <span className="flex-1 min-w-0"><b className="block truncate font-semibold text-[15px]">{t.merchant}</b><span className="block truncate text-[12px] mut">{t.cat} · {t.src}{t.note ? ' · ' + t.note : ''}{t.dup ? ' · likely duplicate' : ''}{t.part ? ' · split' : ''}</span></span>
+                    <span className="flex-1 min-w-0"><b className="block truncate font-semibold text-[15px]">{t.merchant}</b><span className="block truncate text-[12px] mut">{t.cat} · {t.src}{t.note ? ' · ' + t.note : ''}{t.dup ? ' · likely duplicate' : ''}{t.bill && t.ex ? ' · card bill, not counted' : ''}{t.part ? ' · split' : ''}</span></span>
                     <span className={'tabular-nums font-bold whitespace-nowrap ' + (t.type === 'credit' ? 'text-save' : '')}>{t.type === 'credit' ? '+' : ''}{inr(t.amt)}</span>
                   </motion.button>
                 ))}

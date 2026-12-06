@@ -1,4 +1,4 @@
-import { store, Tx, kindOf, isMom } from './store'
+import { store, Tx, State, kindOf, isMom } from './store'
 import { guess } from './cats'
 import { uid } from './fmt'
 import type { Row } from './parse'
@@ -19,6 +19,7 @@ export function addRows(rows: Row[], src: string, force = false) {
       if (!force && s.tx.some(t => t.date === r.date && t.merchant === merchant && t.amt === amt && t.src === src)) continue
       s.tx.push({ id: uid(), date: r.date, merchant, amt, type: r.type, cat, src, ...(r.time ? { time: r.time } : {}) }); n++
     }
+    pairBillsIn(s)
     // same day + amount on two sources (CRED mirrors card spends): keep the card's row
     const g: Record<string, Tx[]> = {}
     for (const t of s.tx) if (t.type === 'debit' && kindOf(s, t.cat) !== 'skip') (g[t.date + '|' + Math.round(t.amt) + '|' + (t.time || '')] ||= []).push(t)
@@ -28,6 +29,20 @@ export function addRows(rows: Row[], src: string, force = false) {
 }
 export function tagMom() { let n = 0; store.set(s => { for (const t of s.tx) if (t.type === 'debit' && t.cat !== 'To Mom' && !t.part && isMom(s, t.merchant)) { t.cat = 'To Mom'; n++ } }); return n }
 export function cashToMom(amt: number, date: string, note: string) { store.set(s => { s.tx.push({ id: uid(), date, merchant: 'Cash to Mom', amt, type: 'debit', cat: 'To Mom', src: 'Cash', ...(note ? { note } : {}) }) }) }
+// Paying the card bill shows twice: a debit in CRED/bank and "BBPS Payment Received" credit on the card. Neither is spending.
+const billIn = /bbps|payment received|thank you for (your )?payment/i
+const days = (a: string, b: string) => Math.abs(+new Date(a) - +new Date(b)) / 864e5
+function pairBillsIn(s: State) {
+  let n = 0
+  for (const c of s.tx) {
+    if (c.type !== 'credit' || c.bill || !(c.cat === 'Card bill payment' || billIn.test(c.merchant))) continue
+    const d = s.tx.filter(t => t.type === 'debit' && !t.bill && !t.part && Math.abs(t.amt - c.amt) < 1 && days(t.date, c.date) <= 5).sort((a, b) => days(a.date, c.date) - days(b.date, c.date))[0]
+    if (!d) continue
+    c.bill = d.id; d.bill = c.id; c.cat = d.cat = 'Card bill payment'; c.ex = d.ex = true; n++
+  }
+  return n
+}
+export function pairBills() { let n = 0; store.set(s => { n = pairBillsIn(s) }); return n }
 export const update = (id: string, f: (t: Tx) => void) => store.set(s => { const t = s.tx.find(x => x.id === id); if (t) f(t) })
 
 export const ruleHits = (rule: Rule, tx: Tx[]) => tx.filter(t => !t.part && matches({ ...rule, on: true }, { merchant: t.merchant, amount: t.amt, time: t.time, date: t.date, type: t.type }))

@@ -1,4 +1,4 @@
-import { animate, motion, AnimatePresence, useReducedMotion } from 'motion/react'
+import { animate, motion, AnimatePresence, useReducedMotion, useDragControls } from 'motion/react'
 import { useEffect, useRef, ReactNode } from 'react'
 import { inr } from '../lib/fmt'
 
@@ -52,18 +52,22 @@ export function Seg<T extends string>({ value, options, onChange, id }: { value:
   )
 }
 
-export function Sheet({ open, onClose, children, title }: { open: boolean; onClose: () => void; children: ReactNode; title: string }) {
+export function Sheet({ open, onClose, children, title, foot }: { open: boolean; onClose: () => void; children: ReactNode; title: string; foot?: ReactNode }) {
+  const dc = useDragControls()
   return (
     <AnimatePresence>
       {open && (
         <>
           <motion.div className="fixed inset-0 z-40 bg-black/35" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
-          <motion.div role="dialog" aria-label={title} className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] rounded-t-3xl bg-white dark:bg-[#171c22] p-5 pb-[max(20px,env(safe-area-inset-bottom))] scroll-y max-w-xl mx-auto"
+          <motion.div role="dialog" aria-label={title} className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] rounded-t-3xl bg-white dark:bg-[#171c22] flex flex-col max-w-xl mx-auto"
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 420, damping: 40 }}
-            drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }} onDragEnd={(_, i) => { if (i.offset.y > 100 || i.velocity.y > 500) onClose() }}>
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-black/15 dark:bg-white/20" />
-            <h2 className="text-lg font-bold mb-3">{title}</h2>
-            {children}
+            drag="y" dragControls={dc} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }} onDragEnd={(_, i) => { if (i.offset.y > 100 || i.velocity.y > 500) onClose() }}>
+            <div className="pt-3 pb-2 px-5 touch-none cursor-grab" onPointerDown={e => dc.start(e)}>
+              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-black/15 dark:bg-white/20" />
+              <h2 className="text-lg font-bold">{title}</h2>
+            </div>
+            <div className={'scroll-y overscroll-contain px-5 min-h-0 flex-1 ' + (foot ? 'pb-3' : 'pb-[max(20px,env(safe-area-inset-bottom))]')}>{children}</div>
+            {foot && <div className="px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] border-t border-black/8 dark:border-white/10">{foot}</div>}
           </motion.div>
         </>
       )}

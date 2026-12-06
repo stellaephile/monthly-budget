@@ -33,6 +33,9 @@ export default function Settings({ s }: P) {
           <button className="btn-g" onClick={() => store.set(x => { x.fixed.push({ name: '', amt: 0, kind: 'save' }) })}>+ Fixed payment (SIP, rent, family…)</button>
           <p className="text-sm">Fixed {inr(F)}. Left to live on <b>{inr(sv)}</b>.</p>
         </Sec>
+        <Sec t="Credit card cycle">
+          <label className="grid gap-1"><span className="lbl">Cycle starts on day (see first date on your statement)</span><input className="field" type="number" inputMode="numeric" min={1} max={28} value={s.cycle || ''} onChange={e => store.set(x => { x.cycle = Math.min(28, Math.max(1, +e.target.value || 1)) })} /></label>
+        </Sec>
         <Sec t="To Mom">
           <label className="grid gap-1"><span className="lbl">Usual monthly target (₹)</span><input className="field" type="number" inputMode="numeric" placeholder="e.g. 40000" value={s.mom.target || ''} onChange={e => store.set(x => { x.mom.target = +e.target.value || 0 })} /></label>
           <label className="grid gap-1"><span className="lbl">Her name in UPI / CRED (comma for more)</span><input className="field" placeholder="Name as it shows in CRED" value={s.mom.names} onChange={e => store.set(x => { x.mom.names = e.target.value })} /></label>

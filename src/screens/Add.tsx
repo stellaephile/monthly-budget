@@ -33,10 +33,12 @@ export default function Add({ s, m, go, setM }: P & { setM: (m: string) => void 
     setBusy(''); if (fileRef.current) fileRef.current.value = ''
   }
   function save() {
+    const b0 = store.get().tx.filter(t => t.bill).length
     const n = addRows((rows || []).filter(r => r.on), src, true)
+    const pb = (store.get().tx.filter(t => t.bill).length - b0) / 2
     const ms = (rows || []).filter(r => r.on).map(r => r.date.slice(0, 7)).sort()
     if (ms.length && !ms.includes(m)) setM(ms[ms.length - 1])
-    setRows(null); setMsg(`Added ${n} transaction${n === 1 ? '' : 's'}.`); setTimeout(() => go('home'), 700)
+    setRows(null); setMsg(`Added ${n} transaction${n === 1 ? '' : 's'}.${pb ? ` ${pb} card bill payment${pb === 1 ? '' : 's'} found on both sides, so not counted as spending (tap it in Spends to count).` : ''}`); setTimeout(() => go('home'), pb ? 2500 : 700)
   }
   const edit = (i: number, k: keyof Rv, v: any) => setRows(r => r!.map((x, j) => j === i ? { ...x, [k]: v } : x))
 

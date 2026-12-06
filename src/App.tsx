@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { store, useStore, counted, fixedTotal, momPaid } from './lib/store'
+import { pairBills } from './lib/actions'
 import { load, month as monthQ, Month } from './lib/duck'
 import { addMonth, mLabel, thisMonth } from './lib/fmt'
 import { cashback } from './lib/tips'
@@ -25,6 +26,7 @@ export default function App() {
   useEffect(() => { const f = () => setTab((location.hash.slice(1) as Tab) || 'home'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   const go = (t: Tab) => { history.replaceState(null, '', '#' + t); setTab(t) }
   // first open: no data this month -> Add
+  useEffect(() => { if (store.ready()) pairBills() }, [store.ready()])
   useEffect(() => { if (store.ready() && !location.hash) { if (!s.tx.some(t => t.date.startsWith(m))) go('add') } }, [store.ready()])
   useEffect(() => { let live = true; (async () => { try { await load(s); const r = await monthQ(m); if (live) { setMonth(r); setErr('') } } catch (e: any) { if (live) setErr('The DuckDB engine could not start: ' + (e?.message || e)) } })(); return () => { live = false } }, [s, m])
 
