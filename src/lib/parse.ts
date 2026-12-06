@@ -1,6 +1,6 @@
 // Turns OCR text or pasted text into transactions. Tuned for CRED lists and Axis statements; review screen catches misses.
 import { MN, pad, today } from './fmt'
-export type Row = { date: string; merchant: string; amount: number; type: 'debit' | 'credit'; time?: string; alt?: number; person?: boolean }
+export type Row = { date: string; merchant: string; amount: number; type: 'debit' | 'credit'; time?: string; alt?: number; person?: boolean; status?: 'failed' | 'pending' }
 const reTime = /\b(\d{1,2})[:.](\d{2})\s*(am|pm)\b|\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*(am|pm))/i
 export function findTime(l: string) { const m = l.match(reTime); if (!m) return undefined; let h = +(m[1] || m[4]), mm = m[2] || m[5]; const ap = (m[3] || '').toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; return String(h).padStart(2, '0') + ':' + mm }
 
@@ -39,14 +39,15 @@ function findAmt(line: string) {
   }
   if (!best && /[a-z]{2}/i.test(line)) { // plain number fallback: "Swiggy 450"
     const ms = [...line.matchAll(/([+\-–]?)\b(\d{2,7})\b(?!\s*(am|pm|:))/gi)].filter(m => !/^(19|20)\d{2}$/.test(m[2]))
-    const m = ms[ms.length - 1]; if (m) { let d = m[2]; if (d.length >= 4 && /^[72]/.test(d)) d = d.slice(1); best = { v: +d, raw: m[0], sign: m[1] } } // ₹ often read as 7 or 2; Indian amounts ≥1,000 carry commas
+    const m = ms[ms.length - 1]; if (m) { let d = m[2]; if (d.length >= 4 && /^[72]/.test(d)) d = d.slice(1); best = { v: +d, raw: m[0], sign: m[1], alt: d.length === 3 && /^[72]/.test(d) ? +d.slice(1) : undefined } } // ₹ often read as 7 or 2; Indian amounts ≥1,000 carry commas
   }
   return best
 }
 const junk = /^(total|balance|available|outstanding|minimum|due|statement|reward|points|credit limit|transactions?|all|filter|search|month|showing|view|download)/i
-function clean(s: string) { return s.replace(/[|•·>›»<«©®™*_~`"]+/g, ' ').replace(/\b(dr|cr|debit|credit|upi|pos|ecom|txn|paid to|paid|sent to|received from)\b/gi, ' ').replace(/\d{1,2}:\d{2}\s*(am|pm)?/gi, ' ').replace(/[^\p{L}\p{N}&.'\- ]/gu, ' ').replace(/\s+/g, ' ').trim() }
+function clean(s: string) { return s.replace(/⟦[GR]⟧/g, ' ').replace(/\b(failed|failure|declined|unsuccessful|pending|processing|success(ful)?|completed)\b/gi, ' ').replace(/[|•·>›»<«©®™*_~`"]+/g, ' ').replace(/\b(dr|cr|debit|credit|upi|pos|ecom|txn|paid to|paid|sent to|received from)\b/gi, ' ').replace(/\d{1,2}:\d{2}\s*(am|pm)?/gi, ' ').replace(/[^\p{L}\p{N}&.'\- ]/gu, ' ').replace(/\s+/g, ' ').trim() }
 
 export function parse(text: string, defYear: number): Row[] {
+  const amtIn = (l: string) => { const d = findDate(l, defYear); return findAmt((d ? l.replace(d.raw, ' ') : l).replace(/\d{1,2}[:.]\d{2}\s*(am|pm)?/gi, ' ')) }
   const lines = text.split(/\n/).map(l => l.trim().replace(/\b[Oo](?=\d)/g, '').replace(/[¥~]/g, '₹')).filter(Boolean)
   const out: Row[] = []
   let curDate: string | null = null, lastText = ''
@@ -61,11 +62,14 @@ export function parse(text: string, defYear: number): Row[] {
     if (!date && lines[i + 1]) { const n = findDate(lines[i + 1], defYear); if (n) { date = n.date; const rest = clean(lines[i + 1].replace(n.raw, ' ')); if (merchant.length < 2 && rest) merchant = rest } }
     date = date || curDate
     if (!date || !merchant || junk.test(merchant)) continue
-    const nb = (l?: string) => (l && !findAmt(l) ? l : ''), ctx = line + ' ' + nb(lines[i - 1]) + ' ' + nb(lines[i + 1])
+    const nb = (l?: string) => (l && !amtIn(l) ? l : ''), ctx = line + ' ' + nb(lines[i - 1]) + ' ' + nb(lines[i + 1])
     const person = /\b(paid to|sent to|received from|transferred to|money sent|money received)\b/i.test(ctx)
-    const credit = a.sign === '+' || /\breceived from\b/i.test(ctx) || /\b(cr|credit|refund|received|cashback|reversal)\b/i.test(line.replace(/credit card/gi, ''))
-    const time = findTime(line) || (lines[i + 1] && !findAmt(lines[i + 1]) ? findTime(lines[i + 1]) : undefined)
-    out.push({ date, merchant: merchant.slice(0, 60), amount: a.v, type: credit ? 'credit' : 'debit', time, ...(a.alt ? { alt: a.alt } : {}), ...(person ? { person } : {}) })
+    const green = /⟦G⟧/.test(line)
+    const own = line + ' ' + nb(lines[i + 1])
+    const status = /\b(failed|failure|declined|unsuccessful|cancelled|canceled)\b/i.test(own) ? 'failed' as const : /\b(pending|processing|in progress)\b/i.test(own) ? 'pending' as const : undefined
+    const credit = a.sign === '+' || green || /\b(received from|credited|money received|added to)\b/i.test(own) || /\b(cr|credit|refund|received|cashback|reversal)\b/i.test(line.replace(/credit card/gi, ''))
+    const time = findTime(line) || (lines[i + 1] && !amtIn(lines[i + 1]) ? findTime(lines[i + 1]) : undefined)
+    out.push({ date, merchant: merchant.slice(0, 60), amount: a.v, type: credit ? 'credit' : 'debit', time, ...(a.alt ? { alt: a.alt } : {}), ...(person ? { person } : {}), ...(status ? { status } : {}) })
     lastText = ''
   }
   return out

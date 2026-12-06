@@ -33,6 +33,8 @@ export function mergeShots(shots: Row[][], saved: Tx[]): { rows: Rv[]; dropped: 
     }
   })
   for (const r of rows) {
+    if (r.status === 'failed') { r.on = false; r.why = 'Failed payment'; continue }
+    if (r.status === 'pending') r.why = 'Pending'
     const hit = saved.find(t => t.date === r.date && Math.round(t.amt) === Math.round(r.amount) && t.type === r.type && (t.time && r.time ? t.time === r.time : norm(t.merchant) === norm(r.merchant)))
     if (hit) { r.on = false; r.why = 'Already saved' }
   }
