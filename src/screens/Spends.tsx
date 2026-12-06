@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import type { P } from '../App'
-import { store, allCats, kindOf, counted, Tx } from '../lib/store'
+import { store, allCats, kindOf, counted, Tx, OFFICE } from '../lib/store'
 import { MARKET } from '../lib/cats'
-import { update } from '../lib/actions'
-import { inr, MN, uid } from '../lib/fmt'
+import { update, gotBack, undoBack } from '../lib/actions'
+import { inr, MN, uid, today } from '../lib/fmt'
 import { Seg, Sheet, Bar, Empty, kindColor } from '../ui/kit'
 import { Skeleton } from './Home'
 
@@ -33,7 +33,7 @@ export default function Spends({ s, m, M, day, setDay, go }: P) {
                 {ts.map(t => (
                   <motion.button layout key={t.id} onClick={() => setOpen(t.id)} className={'w-full flex items-center gap-3 px-3 py-2.5 text-left min-h-14 ' + (counted(s, t) || (t.type === 'credit' && !t.ex) ? '' : 'opacity-45')}>
                     <i className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: kindColor(kindOf(s, t.cat)) }} />
-                    <span className="flex-1 min-w-0"><b className="block truncate font-semibold text-[15px]">{t.merchant}</b><span className="block truncate text-[12px] mut">{t.cat} · {t.src}{t.note ? ' · ' + t.note : ''}{t.dup ? ' · likely duplicate' : ''}{t.bill && t.ex ? ' · card bill, not counted' : ''}{t.part ? ' · split' : ''}</span></span>
+                    <span className="flex-1 min-w-0"><b className="block truncate font-semibold text-[15px]">{t.merchant}</b><span className="block truncate text-[12px] mut">{t.cat} · {t.src}{t.note ? ' · ' + t.note : ''}{t.dup ? ' · likely duplicate' : ''}{t.bill && t.ex ? ' · card bill, not counted' : ''}{t.part ? ' · split' : ''}{t.cat === OFFICE ? (t.back != null ? ' · paid back' : ' · waiting for office') : ''}</span></span>
                     <span className={'tabular-nums font-bold whitespace-nowrap ' + (t.type === 'credit' ? 'text-save' : '')}>{t.type === 'credit' ? '+' : ''}{inr(t.amt)}</span>
                   </motion.button>
                 ))}
@@ -50,7 +50,7 @@ export default function Spends({ s, m, M, day, setDay, go }: P) {
 
 function Edit({ t, close }: { t: Tx; close: () => void }) {
   const s = store.get()
-  const [split, setSplit] = useState(false), [part, setPart] = useState(''), [pcat, setPcat] = useState(t.cat), [newCat, setNewCat] = useState('')
+  const [bk, setBk] = useState(String(t.amt)), [split, setSplit] = useState(false), [part, setPart] = useState(''), [pcat, setPcat] = useState(t.cat), [newCat, setNewCat] = useState('')
   const setCat = (c: string) => store.set(x => { const me = x.tx.find(y => y.id === t.id)!; me.cat = c; if (!MARKET.test(me.merchant) && !me.part) for (const o of x.tx) if (o !== me && !o.part && o.type === me.type && o.merchant.toLowerCase() === me.merchant.toLowerCase()) o.cat = c })
   return (
     <div className="grid gap-4">
@@ -61,6 +61,12 @@ function Edit({ t, close }: { t: Tx; close: () => void }) {
         </div>
         <div className="flex gap-2 mt-2"><input className="field" placeholder="New category, e.g. Gifts" value={newCat} onChange={e => setNewCat(e.target.value)} /><button className="btn-g" disabled={!newCat.trim()} onClick={() => { const n = newCat.trim().slice(0, 30); store.set(x => { if (!allCats(x).includes(n)) x.custom.push({ name: n, kind: 'want' }) }); setCat(n); setNewCat('') }}>Add</button></div>
       </div>
+      {t.type === 'debit' && t.cat !== OFFICE && <button className="btn-g" onClick={() => update(t.id, x => { x.cat = OFFICE })}>Office will pay this back</button>}
+      {t.cat === OFFICE && (t.back != null
+        ? <div className="card p-3 flex items-center gap-2 text-sm"><span className="flex-1">Office paid back {inr(t.back)} on {+t.backOn!.slice(8)} {MN[+t.backOn!.slice(5, 7) - 1]}.</span><button className="btn-g" onClick={() => undoBack(t.id)}>Undo</button></div>
+        : <div className="card p-3 grid gap-2"><span className="text-sm">Not counted as your spending. Waiting for office to pay it back.</span>
+            <div className="flex gap-2"><input className="field" type="number" inputMode="decimal" aria-label="Amount paid back" value={bk} onChange={e => setBk(e.target.value)} /><button className="btn-ink whitespace-nowrap" onClick={() => gotBack(t.id, +bk || 0, today())}>Got it back</button></div>
+            <span className="text-[12px] mut">Got less? Type what came. The rest counts as your spend.</span></div>)}
       <label className="grid gap-1"><span className="lbl">Note</span><input className="field" defaultValue={t.note || ''} placeholder="e.g. birthday gift" onBlur={e => update(t.id, x => { x.note = e.target.value.trim().slice(0, 120) })} /></label>
       <AnimatePresence>{split && (
         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">

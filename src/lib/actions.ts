@@ -43,6 +43,15 @@ function pairBillsIn(s: State) {
   return n
 }
 export function pairBills() { let n = 0; store.set(s => { n = pairBillsIn(s) }); return n }
+// office paid back: less than spent -> the gap becomes your own spend
+export function gotBack(id: string, amt: number, date: string) {
+  store.set(s => { const me = s.tx.find(t => t.id === id); if (!me) return
+    const v = Math.max(0, Math.min(me.amt, Math.round(amt * 100) / 100))
+    if (v < me.amt) { s.tx.push({ ...me, id: uid(), amt: Math.round((me.amt - v) * 100) / 100, cat: guess(me.merchant) === 'Other' ? 'Other' : guess(me.merchant), note: 'Office did not pay back', part: true, back: undefined, backOn: undefined }); me.amt = v; me.part = true }
+    me.back = v; me.backOn = date })
+}
+export const undoBack = (id: string) => store.set(s => { const me = s.tx.find(t => t.id === id); if (me) { delete me.back; delete me.backOn } })
+export function claimText(list: Tx[]) { return list.slice().sort((a, b) => a.date.localeCompare(b.date)).map(t => `${t.date}  ${t.merchant}  ₹${t.amt.toLocaleString('en-IN')}${t.note ? '  (' + t.note + ')' : ''}`).join('\n') + `\nTotal ₹${list.reduce((a, t) => a + t.amt, 0).toLocaleString('en-IN')}` }
 export const update = (id: string, f: (t: Tx) => void) => store.set(s => { const t = s.tx.find(x => x.id === id); if (t) f(t) })
 
 export const ruleHits = (rule: Rule, tx: Tx[]) => tx.filter(t => !t.part && matches({ ...rule, on: true }, { merchant: t.merchant, amount: t.amt, time: t.time, date: t.date, type: t.type }))

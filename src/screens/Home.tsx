@@ -4,8 +4,8 @@ import type { P } from '../App'
 import { tips } from '../lib/tips'
 import { Bar, Meter, Empty, kindColor } from '../ui/kit'
 import { inr, today, thisMonth } from '../lib/fmt'
-import { store, momPaid, momTarget } from '../lib/store'
-import { cashToMom } from '../lib/actions'
+import { store, momPaid, momTarget, officePending } from '../lib/store'
+import { cashToMom, claimText } from '../lib/actions'
 
 export default function Home({ s, m, M, F, sv, sp, go }: P) {
   const [allC, setAllC] = useState(false), [allT, setAllT] = useState(false)
@@ -17,6 +17,7 @@ export default function Home({ s, m, M, F, sv, sp, go }: P) {
     <div className="grid gap-5 md:grid-cols-2 md:items-start">
       <section className="grid gap-3">
         <MomCard s={s} m={m} />
+        <OfficeCard s={s} go={go} />
         <h2 className="font-bold">Plan for {inr(sv)} after fixed + Mom</h2>
         <Meter label="Needs" v={M.byKind.need || 0} limit={sv * s.split.need / 100} color="var(--color-need)" />
         <Meter label="Wants" v={M.byKind.want || 0} limit={sv * s.split.want / 100} color="var(--color-want)" />
@@ -39,6 +40,20 @@ export default function Home({ s, m, M, F, sv, sp, go }: P) {
         ))}
         {T.length > 2 && <button className="text-sm font-semibold mut text-left py-1" onClick={() => setAllT(!allT)}>{allT ? 'Show fewer' : `${T.length - 2} more tips`}</button>}
       </section>
+    </div>
+  )
+}
+function OfficeCard({ s, go }: { s: P['s']; go: P['go'] }) {
+  const [done, setDone] = useState('')
+  const list = officePending(s); if (!list.length) return null
+  const sum = list.reduce((a, t) => a + t.amt, 0)
+  const share = async () => { const text = 'Reimbursement claim\n' + claimText(list)
+    try { if (navigator.share) { await navigator.share({ text }); return } } catch (e: any) { if (e?.name === 'AbortError') return }
+    try { await navigator.clipboard.writeText(text); setDone('Copied') } catch { setDone('Could not copy') } }
+  return (
+    <div className="card p-3 flex items-center gap-3">
+      <button className="flex-1 text-left" onClick={() => go('spends')}><b className="block">{inr(sum)} pending from office</b><span className="text-[13px] mut">{list.length} spend{list.length === 1 ? '' : 's'} waiting. Tap one in Spends when paid.</span></button>
+      <button className="btn-g whitespace-nowrap" onClick={share}>{done || 'Share claim'}</button>
     </div>
   )
 }

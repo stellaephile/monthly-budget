@@ -3,7 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { BASE, Kind } from './cats'
 import type { Rule } from './rules'
 
-export type Tx = { id: string; date: string; merchant: string; amt: number; type: 'debit' | 'credit'; cat: string; src: string; ex?: boolean; dup?: boolean; part?: boolean; note?: string; time?: string; bill?: string }
+export type Tx = { id: string; date: string; merchant: string; amt: number; type: 'debit' | 'credit'; cat: string; src: string; ex?: boolean; dup?: boolean; part?: boolean; note?: string; time?: string; bill?: string; back?: number; backOn?: string }
 export type Fixed = { name: string; amt: number; kind: 'save' | 'need' }
 export type Mom = { target: number; names: string; months: Record<string, number> }
 export type State = { cycle: number; calView: 'month' | 'cycle'; mom: Mom; income: number; tx: Tx[]; custom: { name: string; kind: Kind }[]; fixed: Fixed[]; split: { need: number; want: number; buf: number }; ace: boolean; rules: Rule[] }
@@ -28,5 +28,8 @@ export const counted = (s: State, t: Tx) => !t.ex && t.type === 'debit' && kindO
 export const momPaid = (s: State, m: string) => s.tx.reduce((a, t) => a + (!t.ex && t.type === 'debit' && t.cat === 'To Mom' && t.date.startsWith(m) ? t.amt : 0), 0)
 export const momTarget = (s: State, m: string) => s.mom.months[m] ?? s.mom.target
 export const isMom = (s: State, merchant: string) => s.mom.names.split(',').map(n => n.trim().toLowerCase()).filter(n => n.length > 2).some(n => merchant.toLowerCase().includes(n) || n.split(/\s+/).every(w => merchant.toLowerCase().includes(w)))
+// office claims: paid by you, not your spending; pending until you mark the money back
+export const OFFICE = 'Office claim'
+export const officePending = (s: State) => s.tx.filter(t => t.cat === OFFICE && t.type === 'debit' && !t.ex && t.back == null)
 export const fixedTotal = (s: State) => s.fixed.reduce((a, f) => a + (+f.amt || 0), 0)
 export function usePersisted() { const [ok, setOk] = useState(false); useEffect(() => { navigator.storage?.persist?.().then(setOk).catch(() => {}) }, []); return ok }
