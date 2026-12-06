@@ -12,7 +12,8 @@ export default function RuleMaker({ s }: { s: State }) {
   const hits = useMemo(() => (r ? ruleHits(r, s.tx) : []), [r, s.tx])
   const up = (p: Partial<Rule>) => setR(x => ({ ...x!, ...p }))
   const num = (v: string) => (v === '' ? undefined : Math.max(0, +v))
-  function save() {
+  function save() { try { save0() } catch (e: any) { setMsg('Could not save the rule: ' + (e?.message || e)); setR(null) } }
+  function save0() {
     if (!r) return
     let cat = r.cat
     if (newCat.trim()) { cat = newCat.trim().slice(0, 30); store.set(x => { if (!allCats(x).includes(cat)) x.custom.push({ name: cat, kind: 'want' }) }) }
@@ -38,7 +39,7 @@ export default function RuleMaker({ s }: { s: State }) {
       <button className="btn-g" onClick={() => { setR(blank()); setPast(true) }}>+ New rule</button>
       {!rules.length && <button className="text-left text-[13px] mut underline min-h-11" onClick={() => { setR({ id: uid(), min: 50, max: 100, from: '10:00', to: '12:00', days: 'all', cat: 'Taxi / auto', on: true }); setNewCat('Taxi / auto'); setPast(true) }}>Example: ₹50–100 between 10:00 and 12:00 → Taxi / auto</button>}
       {msg && <p className="text-sm">{msg}</p>}
-      <Sheet open={!!r} onClose={() => setR(null)} title={rules.some(x => x.id === r?.id) ? 'Edit rule' : 'New rule'} foot={r && <button className="btn-ink w-full disabled:opacity-35" disabled={(r.days === 'dates' && !(r.dates || []).length) || !(r.text || r.min != null || r.max != null || r.from || r.to || r.days !== 'all')} onClick={save}>Save rule</button>}>
+      <Sheet open={!!r} onClose={() => setR(null)} title={rules.some(x => x.id === r?.id) ? 'Edit rule' : 'New rule'} foot={r && <div className="grid gap-1.5">{((r.days === 'dates' && !(r.dates || []).length) || !(r.text || r.min != null || r.max != null || r.from || r.to || r.days !== 'all')) && <p className="text-[13px] mut text-center">{r.days === 'dates' ? 'Pick at least one date.' : 'Add a name, amount, time or day to save.'}</p>}<button className="btn-ink w-full disabled:opacity-35" disabled={(r.days === 'dates' && !(r.dates || []).length) || !(r.text || r.min != null || r.max != null || r.from || r.to || r.days !== 'all')} onClick={save}>Save rule</button></div>}>
         {r && <div className="grid gap-3.5">
           <label className="grid gap-1"><span className="lbl">Name contains (optional)</span><input className="field" placeholder="e.g. Rapido, or a person's name" value={r.text || ''} onChange={e => up({ text: e.target.value })} /></label>
           <div className="grid grid-cols-2 gap-2">

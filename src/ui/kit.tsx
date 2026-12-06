@@ -1,5 +1,5 @@
 import { animate, motion, AnimatePresence, useReducedMotion, useDragControls } from 'motion/react'
-import { useEffect, useRef, ReactNode } from 'react'
+import { useEffect, useRef, useState, ReactNode } from 'react'
 import { inr } from '../lib/fmt'
 
 export function Num({ v, className }: { v: number; className?: string }) {
@@ -54,12 +54,21 @@ export function Seg<T extends string>({ value, options, onChange, id }: { value:
 
 export function Sheet({ open, onClose, children, title, foot }: { open: boolean; onClose: () => void; children: ReactNode; title: string; foot?: ReactNode }) {
   const dc = useDragControls()
+  // iPhone keyboard covers fixed elements: lift the sheet above it and fit it to the visible area
+  const [vv, setVv] = useState({ kb: 0, h: 0 })
+  useEffect(() => {
+    const v = window.visualViewport; if (!open || !v) return
+    const f = () => setVv({ kb: Math.max(0, window.innerHeight - v.height - v.offsetTop), h: v.height })
+    f(); v.addEventListener('resize', f); v.addEventListener('scroll', f)
+    return () => { v.removeEventListener('resize', f); v.removeEventListener('scroll', f) }
+  }, [open])
   return (
     <AnimatePresence>
       {open && (
         <>
           <motion.div className="fixed inset-0 z-40 bg-black/35" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div role="dialog" aria-label={title} className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] rounded-t-3xl bg-sheet flex flex-col max-w-xl mx-auto"
+            style={vv.kb > 40 ? { bottom: vv.kb, maxHeight: vv.h * 0.92 } : undefined}
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 420, damping: 40 }}
             drag="y" dragControls={dc} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }} onDragEnd={(_, i) => { if (i.offset.y > 100 || i.velocity.y > 500) onClose() }}>
             <div className="pt-3 pb-2 px-5 touch-none cursor-grab" onPointerDown={e => dc.start(e)}>
