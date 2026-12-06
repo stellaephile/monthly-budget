@@ -78,7 +78,7 @@ function Edit({ t, close }: { t: Tx; close: () => void }) {
           </div>
         </motion.div>)}
       </AnimatePresence>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-1 bg-white dark:bg-[#171c22] border-t border-black/8 dark:border-white/10 grid grid-cols-3 gap-2">
         {t.type === 'debit' && <button className="btn-g" onClick={() => setSplit(!split)}>Split</button>}
         <button className="btn-g" onClick={() => update(t.id, x => { x.ex = !x.ex; x.dup = false })}>{t.ex ? 'Count it' : 'Exclude'}</button>
         <button className="btn-g text-bad" onClick={() => { store.set(x => { x.tx = x.tx.filter(y => y.id !== t.id) }); close() }}>Delete</button>
