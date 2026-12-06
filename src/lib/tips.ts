@@ -14,7 +14,7 @@ export function tips(s: State, M: Month, F: number, sv: number, sp: Tx[]): Tip[]
   else T.push({ k: 'ok', h: `${inr(left)} left this month`, b: 'Move it to a separate savings account or recurring deposit on salary day so it builds an emergency fund.' })
   if (M.byKind.want > wl) T.push({ k: 'hi', h: `Wants are ${q(M.byKind.want)}% of spendable money`, b: `${inr(M.byKind.want - wl)} over the ${inr(wl)} limit. A weekly wants budget of about ${inr(wl / 4.3)} keeps it in line.` })
   const fd = by['Food delivery'] || 0
-  if (fd > sv * .1) { const n = M.orders['Food delivery'] || 1; T.push({ k: 'hi', h: `Food delivery: ${inr(fd)} over ${n} orders`, b: `About ${inr(fd / n)} an order. Two orders a week would save roughly ${inr(Math.max(0, fd - (fd / n) * 8.6))}.` }) }
+  if (fd > sv * .1) { const n = M.orders['Food delivery'] || 1; T.push({ k: 'hi', h: `Food delivery: ${inr(fd)} over ${n} orders`, b: n > 9 ? `About ${inr(fd / n)} an order. Two orders a week would save roughly ${inr(fd - (fd / n) * 8.6)}.` : `About ${inr(fd / n)} an order, which is high. Ordering for one, or skipping one order a month, saves about ${inr(fd / n)}.` }) }
   const qc = sp.filter(t => /instamart|blinkit|zepto|bb ?now/i.test(t.merchant))
   if (qc.length >= 8) T.push({ k: 'hi', h: `${qc.length} quick-commerce orders (${inr(qc.reduce((a, t) => a + t.amt, 0))})`, b: 'Plan one weekly grocery order from a list. Keep quick commerce for real emergencies.' })
   const sh = by['Shopping'] || 0

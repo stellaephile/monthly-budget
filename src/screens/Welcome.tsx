@@ -20,7 +20,7 @@ export default function Welcome({ done }: { done: () => void }) {
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="flex-1 min-h-0 scroll-y grid content-center gap-7">
         <div className="grid gap-3">
-          <img src="icon-192.png" alt="" className="w-14 h-14 rounded-2xl" />
+          <div className="flex items-center gap-3"><img src="icon-192.png" alt="" className="w-14 h-14 rounded-2xl" /><span className="text-2xl font-extrabold tracking-tight">Shreem</span></div>
           <h1 className="text-[30px] leading-[1.1] font-extrabold tracking-tight text-balance">See where your money goes, every month.</h1>
         </div>
         <ul className="grid gap-4">

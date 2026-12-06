@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon-180.png'],
       manifest: {
-        name: 'Monthly Budget',
-        short_name: 'Budget',
+        name: 'Shreem',
+        short_name: 'Shreem',
         description: 'See where your money went each month. Data stays on your phone.',
         theme_color: '#ffd84a',
         background_color: '#ffffff',

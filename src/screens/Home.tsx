@@ -2,44 +2,56 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import type { P } from '../App'
 import { tips } from '../lib/tips'
-import { Bar, Meter, Empty, kindColor } from '../ui/kit'
+import { Bar, Meter, Empty, Seg, kindColor } from '../ui/kit'
+import { icon } from '../lib/icons'
 import { inr, today, thisMonth } from '../lib/fmt'
 import { store, momPaid, momTarget, officePending } from '../lib/store'
 import { cashToMom, claimText } from '../lib/actions'
+import { backup } from '../lib/share'
 
 export default function Home({ s, m, M, F, sv, sp, go }: P) {
-  const [allC, setAllC] = useState(false), [allT, setAllT] = useState(false)
+  const [view, setView] = useState<'plan' | 'where' | 'tips'>('plan')
   if (!M) return <Skeleton />
   const net = Math.max(0, M.total - M.refunds), left = Math.max(0, s.income - F - net)
-  const T = tips(s, M, F, sv, sp), cats = allC ? M.byCat : M.byCat.slice(0, 4)
+  const T = tips(s, M, F, sv, sp)
   if (!s.income) return <Empty>Set your monthly income to start. <button className="btn-y mt-3 w-full" onClick={() => go('prefs')}>Open Settings</button></Empty>
   return (
-    <div className="grid gap-5 md:grid-cols-2 md:items-start">
-      <section className="grid gap-3">
+    <div className="grid gap-4">
+      <BackupNudge s={s} go={go} />
+      <Seg id="homev" value={view} onChange={setView} options={[['plan', 'Plan'], ['where', 'Where it went'], ['tips', `Tips${T.length ? ' · ' + T.length : ''}`]]} />
+      {view === 'plan' && <section className="grid gap-3">
         <MomCard s={s} m={m} />
         <OfficeCard s={s} go={go} />
         <h2 className="font-bold">Plan for {inr(sv)} after fixed + Mom</h2>
         <Meter label="Needs" v={M.byKind.need || 0} limit={sv * s.split.need / 100} color="var(--color-need)" />
         <Meter label="Wants" v={M.byKind.want || 0} limit={sv * s.split.want / 100} color="var(--color-want)" />
         <Meter label="Cash left" v={left} limit={sv * s.split.buf / 100} color="var(--color-save)" atLeast />
-      </section>
-      <section className="grid gap-2">
-        <h2 className="font-bold">Where it went</h2>
-        {M.byCat.length ? <>
-          {cats.map(c => <Bar key={c.cat} label={c.cat} v={c.v} max={M.byCat[0].v} color={kindColor(c.kind)} />)}
-          {M.byCat.length > 4 && <button className="text-sm font-semibold mut text-left min-h-11" onClick={() => setAllC(!allC)}>{allC ? 'Show fewer' : `Show all ${M.byCat.length}`}</button>}
-        </> : <Empty>No spending yet. <button className="btn-y mt-3 w-full" onClick={() => go('add')}>Add screenshots</button></Empty>}
-      </section>
-      <section className="grid gap-2 md:col-span-2">
-        <h2 className="font-bold">What to change</h2>
-        {(allT ? T : T.slice(0, 2)).map((t, i) => (
+        {T[0] && <button className="text-left card p-3 text-[14px]" onClick={() => setView('tips')}><b>{T[0].h}</b><span className="mut"> · see tips</span></button>}
+      </section>}
+      {view === 'where' && <section className="grid gap-2">
+        {M.byCat.length ? M.byCat.map(c => <Bar key={c.cat} label={icon(c.cat) + ' ' + c.cat} v={c.v} max={M.byCat[0].v} color={kindColor(c.kind)} />)
+          : <Empty>No spending yet. <button className="btn-y mt-3 w-full" onClick={() => go('add')}>Add screenshots</button></Empty>}
+      </section>}
+      {view === 'tips' && <section className="grid gap-2">
+        {T.map((t, i) => (
           <motion.div key={t.h} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .04 }}
             className={'card p-3.5 border-l-4 ' + (t.k === 'hi' ? 'border-l-want' : t.k === 'ok' ? 'border-l-save' : 'border-l-black/10 dark:border-l-white/15')}>
             <b className="block text-[15px]">{t.h}</b><span className="text-[14px] mut">{t.b}</span>
           </motion.div>
         ))}
-        {T.length > 2 && <button className="text-sm font-semibold mut text-left min-h-11" onClick={() => setAllT(!allT)}>{allT ? 'Show fewer' : `${T.length - 2} more tips`}</button>}
-      </section>
+        {!T.length && <Empty>No tips this month.</Empty>}
+      </section>}
+    </div>
+  )
+}
+function BackupNudge({ s, go }: { s: P['s']; go: P['go'] }) {
+  const last = s.lastBackup ? +new Date(s.lastBackup) : 0, days = Math.floor((Date.now() - last) / 864e5)
+  if (s.tx.length < 5 || days < 30 || (s.snooze && Date.now() < +new Date(s.snooze))) return null
+  return (
+    <div className="card p-3 flex items-center gap-3 bg-y/25">
+      <span className="flex-1 text-[14px]"><b>Back up your data.</b> {last ? `Last backup ${days} days ago.` : 'No backup yet.'} It lives only on this phone.</span>
+      <button className="btn-ink px-3" onClick={() => backup()}>Back up</button>
+      <button className="btn px-2 min-w-11 mut" aria-label="Remind me in a week" onClick={() => store.set(x => { x.snooze = new Date(Date.now() + 7 * 864e5).toISOString() })}>✕</button>
     </div>
   )
 }

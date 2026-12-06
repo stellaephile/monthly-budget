@@ -6,6 +6,7 @@ import { PRESETS, Kind } from '../lib/cats'
 import { exportFile } from '../lib/duck'
 import { inr } from '../lib/fmt'
 import RuleMaker from '../ui/RuleMaker'
+import { backup } from '../lib/share'
 
 const Sec = ({ t, children }: any) => <section className="grid gap-2.5"><h2 className="font-bold">{t}</h2>{children}</section>
 export default function Settings({ s }: P) {
@@ -13,8 +14,9 @@ export default function Settings({ s }: P) {
   const [msg, setMsg] = useState(''), [name, setName] = useState(''), [wipe, setWipe] = useState(false), [bk, setBk] = useState<string | null>(null)
   const share = async (blob: Blob, fname: string) => {
     const f = new File([blob], fname, { type: blob.type })
-    try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return } } catch (e: any) { if (e?.name === 'AbortError') return }
+    try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return true } } catch (e: any) { if (e?.name === 'AbortError') return false }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+    return true
   }
   const sum = s.split.need + s.split.want + s.split.buf
   return (
@@ -35,6 +37,13 @@ export default function Settings({ s }: P) {
         </Sec>
         <Sec t="Credit card cycle">
           <label className="grid gap-1"><span className="lbl">Cycle starts on day (see first date on your statement)</span><input className="field" type="number" inputMode="numeric" min={1} max={28} value={s.cycle || ''} onChange={e => store.set(x => { x.cycle = Math.min(28, Math.max(1, +e.target.value || 1)) })} /></label>
+        </Sec>
+        <Sec t="Monthly reminder">
+          <div className="grid grid-cols-[6rem_1fr] gap-2 items-end">
+            <label className="grid gap-1"><span className="lbl">Day</span><input className="field" type="number" inputMode="numeric" min={1} max={28} value={s.remindDay ?? Math.min(28, (s.cycle || 1) + 1)} onChange={e => store.set(x => { x.remindDay = Math.min(28, Math.max(1, +e.target.value || 1)) })} /></label>
+            <a className="btn-y" href={`ics/day-${s.remindDay ?? Math.min(28, (s.cycle || 1) + 1)}.ics`} target="_blank" rel="noopener">Add to iPhone Calendar</a>
+          </div>
+          <p className="text-sm mut">Repeats every month with an alert at 10 am: add screenshots, then back up. Default is the day after your card cycle starts.</p>
         </Sec>
         <Sec t="To Mom">
           <label className="grid gap-1"><span className="lbl">Usual monthly target (₹)</span><input className="field" type="number" inputMode="numeric" placeholder="e.g. 40000" value={s.mom.target || ''} onChange={e => store.set(x => { x.mom.target = +e.target.value || 0 })} /></label>
@@ -67,7 +76,7 @@ export default function Settings({ s }: P) {
           <p className="mut text-[13px]">Everything stays on this phone. Export or back up regularly: deleting the app from the home screen deletes its data.</p>
           <div className="grid grid-cols-3 gap-2">
             <button className="btn-g" onClick={async () => { try { await share(await exportFile('csv'), 'budget.csv') } catch (e: any) { setMsg('Export failed: ' + e.message) } }}>Export CSV</button>
-            <button className="btn-g" onClick={() => share(new Blob([JSON.stringify(s)], { type: 'application/json' }), 'budget-backup.json')}>Backup</button>
+            <button className="btn-g" onClick={async () => { if (await backup()) setMsg('Backup saved. Keep it in iCloud Drive or Files.') }}>Backup</button>
             <label className="btn-g cursor-pointer">Restore<input type="file" accept="application/json,.json" hidden onChange={async e => { try { const v = JSON.parse(await e.target.files![0].text()); if (!Array.isArray(v.tx)) throw 0; store.replace(v); setMsg(`Restored ${v.tx.length} transactions.`) } catch { setMsg('That is not a valid backup file.') } }} /></label>
           </div>
           <button className={'btn ' + (wipe ? 'bg-bad text-white' : 'btn-g text-bad')} onClick={() => { if (!wipe) { setWipe(true); setTimeout(() => setWipe(false), 4000); return } store.replace({ ...s, tx: [], custom: [], fixed: [] }); setWipe(false); setMsg('All data deleted.') }}>{wipe ? 'Tap again to delete everything' : 'Delete all data'}</button>

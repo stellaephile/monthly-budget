@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Shreem//Monthly reminder//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:shreem-monthly-25@stellaephile.github.io
+DTSTAMP:20261206T000000Z
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20261226
+RRULE:FREQ=MONTHLY;BYMONTHDAY=25
+SUMMARY:Shreem: add this month's screenshots
+DESCRIPTION:Add your CRED and Axis ACE screenshots, then back up. https://stellaephile.github.io/monthly-budget/
+URL:https://stellaephile.github.io/monthly-budget/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Shreem: add this month's screenshots
+TRIGGER:PT10H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
