@@ -34,7 +34,7 @@ export default function Spends({ s, m, M, day, setDay, go }: P) {
                 {ts.map(t => (
                   <motion.button layout key={t.id} onClick={() => setOpen(t.id)} className={'w-full flex items-center gap-3 px-3 py-2.5 text-left min-h-14 ' + (counted(s, t) || (t.type === 'credit' && !t.ex) ? '' : 'opacity-45')}>
                     <span aria-hidden className="w-9 h-9 shrink-0 rounded-xl grid place-items-center text-[18px]" style={{ background: `color-mix(in srgb, ${kindColor(kindOf(s, t.cat))} 16%, transparent)` }}>{icon(t.cat)}</span>
-                    <span className="flex-1 min-w-0"><b className="block truncate font-semibold text-[15px]">{t.merchant}</b><span className="block truncate text-[12px] mut">{t.cat} · {t.src}{t.note ? ' · ' + t.note : ''}{t.dup ? ' · likely duplicate' : ''}{t.bill && t.ex ? ' · card bill, not counted' : ''}{t.part ? ' · split' : ''}{t.cat === OFFICE ? (t.back != null ? ' · paid back' : ' · waiting for office') : ''}</span></span>
+                    <span className="flex-1 min-w-0"><b className="block truncate font-semibold text-[15px]">{t.merchant}</b><span className="block truncate text-[12px] mut">{t.cat} · {t.src}{t.note ? ' · ' + t.note : ''}{t.dup ? ' · likely duplicate' : ''}{t.bill && t.ex ? ' · card bill, not counted' : ''}{t.ex && !t.dup && !t.bill ? ' · excluded' : ''}{t.part ? ' · split' : ''}{t.cat === OFFICE ? (t.back != null ? ' · paid back' : ' · waiting for office') : ''}</span></span>
                     <span className={'tabular-nums font-bold whitespace-nowrap ' + (t.type === 'credit' ? 'text-save' : '')}>{t.type === 'credit' ? '+' : ''}{inr(t.amt)}</span>
                   </motion.button>
                 ))}

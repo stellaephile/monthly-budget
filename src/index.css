@@ -38,4 +38,4 @@ input, select, textarea { font-size: 16px; }
 @utility btn-g { @apply btn border border-black/12 dark:border-white/15; }
 @utility mut { @apply text-ink/60 dark:text-white/60; }
 @utility lbl { @apply text-[13px] mut; }
-.scroll-y { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.scroll-y { overflow-y: auto; }
