@@ -4,6 +4,7 @@ import { store, allCats } from '../lib/store'
 import { PRESETS, Kind } from '../lib/cats'
 import { exportFile } from '../lib/duck'
 import { inr } from '../lib/fmt'
+import RuleMaker from '../ui/RuleMaker'
 
 const Sec = ({ t, children }: any) => <section className="grid gap-2.5"><h2 className="font-bold">{t}</h2>{children}</section>
 export default function Settings({ s, F, sv }: P) {
@@ -38,6 +39,7 @@ export default function Settings({ s, F, sv }: P) {
         </Sec>
       </div>
       <div className="grid gap-7">
+        <RuleMaker s={s} />
         <Sec t="Your categories">
           <div className="flex flex-wrap gap-1.5">{PRESETS.filter(p => !allCats(s).includes(p[0])).map(([n, k]) => <button key={n} className="px-3 min-h-9 rounded-full text-sm border border-dashed border-black/25 dark:border-white/25" onClick={() => store.set(x => { x.custom.push({ name: n, kind: k }) })}>+ {n}</button>)}</div>
           <div className="flex gap-2"><input className="field" placeholder="New category" value={name} maxLength={30} onChange={e => setName(e.target.value)} /><button className="btn-g" disabled={!name.trim()} onClick={() => { const n = name.trim(); store.set(x => { if (!allCats(x).includes(n)) x.custom.push({ name: n, kind: 'want' }) }); setName('') }}>Add</button></div>

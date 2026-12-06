@@ -1,12 +1,13 @@
 import { get, set } from 'idb-keyval'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { BASE, Kind } from './cats'
+import type { Rule } from './rules'
 
 export type Tx = { id: string; date: string; merchant: string; amt: number; type: 'debit' | 'credit'; cat: string; src: string; ex?: boolean; dup?: boolean; part?: boolean; note?: string; time?: string }
 export type Fixed = { name: string; amt: number; kind: 'save' | 'need' }
-export type State = { income: number; tx: Tx[]; custom: { name: string; kind: Kind }[]; fixed: Fixed[]; split: { need: number; want: number; buf: number }; ace: boolean }
+export type State = { income: number; tx: Tx[]; custom: { name: string; kind: Kind }[]; fixed: Fixed[]; split: { need: number; want: number; buf: number }; ace: boolean; rules: Rule[] }
 
-const blank: State = { income: 0, tx: [], custom: [], fixed: [], split: { need: 60, want: 30, buf: 10 }, ace: true }
+const blank: State = { income: 0, tx: [], custom: [], fixed: [], split: { need: 60, want: 30, buf: 10 }, ace: true, rules: [] }
 let S: State = blank, ready = false, ver = 0
 const subs = new Set<() => void>()
 const emit = () => { ver++; subs.forEach(f => f()) }
