@@ -13,7 +13,7 @@ export default function Welcome({ done }: { done: () => void }) {
   const restore = async (f?: File) => {
     if (!f) return
     try { const v = JSON.parse(await f.text()); if (!Array.isArray(v.tx)) throw 0; store.replace({ ...v, onboarded: true }); done() }
-    catch { setErr('That file is not a budget backup. Pick the budget-backup.json you saved.') }
+    catch { setErr('That file is not a budget backup. Pick the shreem-backup.json (or budget-backup.json) you saved.') }
   }
   return (
     <motion.div className="fixed inset-0 z-[60] bg-bg flex flex-col px-6 pt-[max(28px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] max-w-xl mx-auto"

@@ -1,3 +1,4 @@
+declare const __BUILD__: string
 import { useState } from 'react'
 import type { P } from '../App'
 import { store, allCats, fixedTotal } from '../lib/store'
@@ -80,6 +81,7 @@ export default function Settings({ s }: P) {
             <label className="btn-g cursor-pointer">Restore<input type="file" accept="application/json,.json" hidden onChange={async e => { try { const v = JSON.parse(await e.target.files![0].text()); if (!Array.isArray(v.tx)) throw 0; store.replace(v); setMsg(`Restored ${v.tx.length} transactions.`) } catch { setMsg('That is not a valid backup file.') } }} /></label>
           </div>
           <button className={'btn ' + (wipe ? 'bg-bad text-white' : 'btn-g text-bad')} onClick={() => { if (!wipe) { setWipe(true); setTimeout(() => setWipe(false), 4000); return } store.replace({ ...s, tx: [], custom: [], fixed: [] }); setWipe(false); setMsg('All data deleted.') }}>{wipe ? 'Tap again to delete everything' : 'Delete all data'}</button>
+          <p className="text-[12px] mut">Shreem version {__BUILD__} UTC</p>
           {msg && <p className="text-sm">{msg}</p>}
         </Sec>
       </div>

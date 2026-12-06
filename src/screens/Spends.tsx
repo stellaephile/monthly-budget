@@ -11,7 +11,7 @@ import { Skeleton } from './Home'
 
 export default function Spends({ s, m, M, day, setDay, go }: P) {
   const [view, setView] = useState<'list' | 'merch'>('list')
-  const [q, setQ] = useState(''), [open, setOpen] = useState<string | null>(null)
+  const [q, setQ] = useState(''), [open, setOpen] = useState<string | null>(null), [split, setSplit] = useState(false)
   const list = useMemo(() => s.tx.filter(t => t.date.startsWith(m) && (!day || t.date === day) && (!q || (t.merchant + ' ' + (t.note || '') + ' ' + t.cat).toLowerCase().includes(q.toLowerCase()))).sort((a, b) => b.date.localeCompare(a.date)), [s, m, day, q])
   const groups = useMemo(() => { const g: [string, Tx[]][] = []; for (const t of list) { const l = g[g.length - 1]; if (l && l[0] === t.date) l[1].push(t); else g.push([t.date, [t]]) } return g }, [list])
   const cur = s.tx.find(t => t.id === open)
@@ -42,16 +42,21 @@ export default function Spends({ s, m, M, day, setDay, go }: P) {
             </section>
           ))}
       </>}
-      <Sheet open={!!cur} onClose={() => setOpen(null)} title={cur ? `${cur.merchant} · ${inr(cur.amt)}` : ''}>
-        {cur && <Edit t={cur} close={() => setOpen(null)} />}
+      <Sheet open={!!cur} onClose={() => { setOpen(null); setSplit(false) }} title={cur ? `${cur.merchant} · ${inr(cur.amt)}` : ''}
+        foot={cur && <div className="grid grid-cols-3 gap-2">
+          {cur.type === 'debit' ? <button className="btn-g" onClick={() => setSplit(!split)}>{split ? 'Close split' : 'Split'}</button> : <span />}
+          <button className="btn-g" onClick={() => update(cur.id, x => { x.ex = !x.ex; x.dup = false })}>{cur.ex ? 'Count it' : 'Exclude'}</button>
+          <button className="btn-g text-bad" onClick={() => { store.set(x => { x.tx = x.tx.filter(y => y.id !== cur.id) }); setOpen(null) }}>Delete</button>
+        </div>}>
+        {cur && <Edit key={cur.id} t={cur} split={split} setSplit={setSplit} />}
       </Sheet>
     </div>
   )
 }
 
-function Edit({ t, close }: { t: Tx; close: () => void }) {
+function Edit({ t, split, setSplit }: { t: Tx; split: boolean; setSplit: (v: boolean) => void }) {
   const s = store.get()
-  const [bk, setBk] = useState(String(t.amt)), [split, setSplit] = useState(false), [part, setPart] = useState(''), [pcat, setPcat] = useState(t.cat), [newCat, setNewCat] = useState('')
+  const [bk, setBk] = useState(String(t.amt)), [part, setPart] = useState(''), [pcat, setPcat] = useState(t.cat), [newCat, setNewCat] = useState('')
   const setCat = (c: string) => store.set(x => { const me = x.tx.find(y => y.id === t.id)!; me.cat = c; if (!MARKET.test(me.merchant) && !me.part) for (const o of x.tx) if (o !== me && !o.part && o.type === me.type && o.merchant.toLowerCase() === me.merchant.toLowerCase()) o.cat = c })
   return (
     <div className="grid gap-4">
@@ -83,11 +88,6 @@ function Edit({ t, close }: { t: Tx; close: () => void }) {
           </div>
         </motion.div>)}
       </AnimatePresence>
-      <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-1 bg-sheet border-t border-black/8 dark:border-white/10 grid grid-cols-3 gap-2">
-        {t.type === 'debit' && <button className="btn-g" onClick={() => setSplit(!split)}>Split</button>}
-        <button className="btn-g" onClick={() => update(t.id, x => { x.ex = !x.ex; x.dup = false })}>{t.ex ? 'Count it' : 'Exclude'}</button>
-        <button className="btn-g text-bad" onClick={() => { store.set(x => { x.tx = x.tx.filter(y => y.id !== t.id) }); close() }}>Delete</button>
-      </div>
     </div>
   )
 }
