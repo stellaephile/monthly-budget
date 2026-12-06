@@ -1,6 +1,8 @@
 // Turns OCR text or pasted text into transactions. Tuned for CRED lists and Axis statements; review screen catches misses.
 import { MN, pad, today } from './fmt'
-export type Row = { date: string; merchant: string; amount: number; type: 'debit' | 'credit' }
+export type Row = { date: string; merchant: string; amount: number; type: 'debit' | 'credit'; time?: string; alt?: number }
+const reTime = /\b(\d{1,2})[:.](\d{2})\s*(am|pm)\b|\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*(am|pm))/i
+export function findTime(l: string) { const m = l.match(reTime); if (!m) return undefined; let h = +(m[1] || m[4]), mm = m[2] || m[5]; const ap = (m[3] || '').toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; return String(h).padStart(2, '0') + ':' + mm }
 
 const MON = '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*'
 const reDMY = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-/.,]*${MON}(?:[\\s\\-/.,']*(\\d{4}|'\\d{2}|\\d{2}(?![\\d:.])))?`, 'i')
@@ -27,11 +29,13 @@ export function findDate(line0: string, defYear: number): { date: string; raw: s
   return null
 }
 function findAmt(line: string) {
-  let best: { v: number; raw: string; sign: string } | null = null
+  let best: { v: number; raw: string; sign: string; alt?: number } | null = null
   for (const m of line.matchAll(reAmt)) {
     const v = parseFloat((m[2] || m[4]).replace(/,/g, '')); if (!(v > 0) || v > 1e7) continue
     if (!m[2] && /\b(19|20)\d{2}\b/.test(m[4]) && !m[4].includes(',')) continue
-    best = { v, raw: m[0], sign: m[1] || m[3] || '' }
+    const d = m[4] || '', rest = d.slice(1)
+    const alt = !m[2] && /^[27]/.test(d) && /^\d{1,3}(,\d{2,3})*(\.\d{1,2})?$/.test(rest) ? parseFloat(rest.replace(/,/g, '')) : undefined // ₹ read as 2 or 7
+    best = { v, raw: m[0], sign: m[1] || m[3] || '', alt }
   }
   if (!best && /[a-z]{2}/i.test(line)) { // plain number fallback: "Swiggy 450"
     const ms = [...line.matchAll(/([+\-–]?)\b(\d{2,7})\b(?!\s*(am|pm|:))/gi)].filter(m => !/^(19|20)\d{2}$/.test(m[2]))
@@ -58,7 +62,8 @@ export function parse(text: string, defYear: number): Row[] {
     date = date || curDate
     if (!date || !merchant || junk.test(merchant)) continue
     const credit = a.sign === '+' || /\b(cr|credit|refund|received|cashback|reversal)\b/i.test(line.replace(/credit card/gi, ''))
-    out.push({ date, merchant: merchant.slice(0, 60), amount: a.v, type: credit ? 'credit' : 'debit' })
+    const time = findTime(line) || (lines[i + 1] && !findAmt(lines[i + 1]) ? findTime(lines[i + 1]) : undefined)
+    out.push({ date, merchant: merchant.slice(0, 60), amount: a.v, type: credit ? 'credit' : 'debit', time, ...(a.alt ? { alt: a.alt } : {}) })
     lastText = ''
   }
   return out

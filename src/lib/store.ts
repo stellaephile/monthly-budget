@@ -2,7 +2,7 @@ import { get, set } from 'idb-keyval'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { BASE, Kind } from './cats'
 
-export type Tx = { id: string; date: string; merchant: string; amt: number; type: 'debit' | 'credit'; cat: string; src: string; ex?: boolean; dup?: boolean; part?: boolean; note?: string }
+export type Tx = { id: string; date: string; merchant: string; amt: number; type: 'debit' | 'credit'; cat: string; src: string; ex?: boolean; dup?: boolean; part?: boolean; note?: string; time?: string }
 export type Fixed = { name: string; amt: number; kind: 'save' | 'need' }
 export type State = { income: number; tx: Tx[]; custom: { name: string; kind: Kind }[]; fixed: Fixed[]; split: { need: number; want: number; buf: number }; ace: boolean }
 
