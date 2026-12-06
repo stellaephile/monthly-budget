@@ -3,9 +3,11 @@ import { motion } from 'motion/react'
 import type { P } from '../App'
 import { tips } from '../lib/tips'
 import { Bar, Meter, Empty, kindColor } from '../ui/kit'
-import { inr } from '../lib/fmt'
+import { inr, today, thisMonth } from '../lib/fmt'
+import { store, momPaid, momTarget } from '../lib/store'
+import { cashToMom } from '../lib/actions'
 
-export default function Home({ s, M, F, sv, sp, go }: P) {
+export default function Home({ s, m, M, F, sv, sp, go }: P) {
   const [allC, setAllC] = useState(false), [allT, setAllT] = useState(false)
   if (!M) return <Skeleton />
   const net = Math.max(0, M.total - M.refunds), left = Math.max(0, s.income - F - net)
@@ -14,7 +16,8 @@ export default function Home({ s, M, F, sv, sp, go }: P) {
   return (
     <div className="grid gap-5 md:grid-cols-2 md:items-start">
       <section className="grid gap-3">
-        <h2 className="font-bold">Plan for {inr(sv)} after fixed payments</h2>
+        <MomCard s={s} m={m} />
+        <h2 className="font-bold">Plan for {inr(sv)} after fixed + Mom</h2>
         <Meter label="Needs" v={M.byKind.need || 0} limit={sv * s.split.need / 100} color="var(--color-need)" />
         <Meter label="Wants" v={M.byKind.want || 0} limit={sv * s.split.want / 100} color="var(--color-want)" />
         <Meter label="Cash left" v={left} limit={sv * s.split.buf / 100} color="var(--color-save)" atLeast />
@@ -36,6 +39,34 @@ export default function Home({ s, M, F, sv, sp, go }: P) {
         ))}
         {T.length > 2 && <button className="text-sm font-semibold mut text-left py-1" onClick={() => setAllT(!allT)}>{allT ? 'Show fewer' : `${T.length - 2} more tips`}</button>}
       </section>
+    </div>
+  )
+}
+function MomCard({ s, m }: { s: P['s']; m: string }) {
+  const [cash, setCash] = useState<string | null>(null), [tgt, setTgt] = useState<string | null>(null)
+  const paid = momPaid(s, m), target = momTarget(s, m), n = s.tx.filter(t => !t.ex && t.cat === 'To Mom' && t.date.startsWith(m)).length
+  if (!target && !paid && !s.mom.names) return null
+  const date = m === thisMonth() ? today() : m + '-28'
+  return (
+    <div className="card p-3 grid gap-2">
+      <Meter label={`To Mom · ${n} payment${n === 1 ? '' : 's'}`} v={paid} limit={target} color="var(--color-save)" atLeast />
+      <div className="flex gap-2 items-center text-sm">
+        {cash === null && tgt === null && <>
+          <button className="btn-g flex-1" onClick={() => setCash('')}>+ Cash to Mom</button>
+          <button className="btn-g flex-1" onClick={() => setTgt(String(target || ''))}>Target this month</button>
+        </>}
+        {cash !== null && <>
+          <input className="field flex-1" autoFocus type="number" inputMode="numeric" placeholder="₹ cash given" value={cash} onChange={e => setCash(e.target.value)} aria-label="Cash amount" />
+          <button className="btn-y" onClick={() => { if (+cash! > 0) cashToMom(+cash!, date, ''); setCash(null) }}>Add</button>
+          <button className="btn-g px-3" aria-label="Cancel" onClick={() => setCash(null)}>✕</button>
+        </>}
+        {tgt !== null && <>
+          <input className="field flex-1" autoFocus type="number" inputMode="numeric" placeholder="₹ target" value={tgt} onChange={e => setTgt(e.target.value)} aria-label="Target this month" />
+          <button className="btn-y" onClick={() => { store.set(x => { x.mom.months[m] = +tgt! || 0 }); setTgt(null) }}>Save</button>
+          <button className="btn-g px-3" aria-label="Cancel" onClick={() => setTgt(null)}>✕</button>
+        </>}
+      </div>
+      {target > 0 && paid < target && cash === null && tgt === null && <p className="text-[13px] mut">{inr(target - paid)} still to give. Tickets or her bills count too: set their category to To Mom.</p>}
     </div>
   )
 }

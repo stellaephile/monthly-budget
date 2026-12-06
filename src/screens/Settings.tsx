@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import type { P } from '../App'
-import { store, allCats } from '../lib/store'
+import { store, allCats, fixedTotal } from '../lib/store'
+import { tagMom } from '../lib/actions'
 import { PRESETS, Kind } from '../lib/cats'
 import { exportFile } from '../lib/duck'
 import { inr } from '../lib/fmt'
 import RuleMaker from '../ui/RuleMaker'
 
 const Sec = ({ t, children }: any) => <section className="grid gap-2.5"><h2 className="font-bold">{t}</h2>{children}</section>
-export default function Settings({ s, F, sv }: P) {
+export default function Settings({ s }: P) {
+  const F = fixedTotal(s), sv = Math.max(0, s.income - F)
   const [msg, setMsg] = useState(''), [name, setName] = useState(''), [wipe, setWipe] = useState(false), [bk, setBk] = useState<string | null>(null)
   const share = async (blob: Blob, fname: string) => {
     const f = new File([blob], fname, { type: blob.type })
@@ -30,6 +32,12 @@ export default function Settings({ s, F, sv }: P) {
           ))}
           <button className="btn-g" onClick={() => store.set(x => { x.fixed.push({ name: '', amt: 0, kind: 'save' }) })}>+ Fixed payment (SIP, rent, family…)</button>
           <p className="text-sm">Fixed {inr(F)}. Left to live on <b>{inr(sv)}</b>.</p>
+        </Sec>
+        <Sec t="To Mom">
+          <label className="grid gap-1"><span className="lbl">Usual monthly target (₹)</span><input className="field" type="number" inputMode="numeric" placeholder="e.g. 40000" value={s.mom.target || ''} onChange={e => store.set(x => { x.mom.target = +e.target.value || 0 })} /></label>
+          <label className="grid gap-1"><span className="lbl">Her name in UPI / CRED (comma for more)</span><input className="field" placeholder="Name as it shows in CRED" value={s.mom.names} onChange={e => store.set(x => { x.mom.names = e.target.value })} /></label>
+          <button className="btn-g" onClick={() => setMsg(`Tagged ${tagMom()} past payments as To Mom.`)}>Tag past payments to her</button>
+          <p className="text-sm mut">Counts what you actually paid: UPI, cash, tickets, her bills. Change a target for one month on Home. Remove any old fixed payment for her above.</p>
         </Sec>
         <Sec t="Budget split of money left">
           <div className="grid grid-cols-3 gap-2">

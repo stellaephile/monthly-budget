@@ -1,4 +1,4 @@
-import { store, Tx, kindOf } from './store'
+import { store, Tx, kindOf, isMom } from './store'
 import { guess } from './cats'
 import { uid } from './fmt'
 import type { Row } from './parse'
@@ -13,6 +13,7 @@ export function addRows(rows: Row[], src: string, force = false) {
       let cat = guess(merchant)
       const rule = firstRule(s.rules || [], { merchant, amount: amt, time: r.time, date: r.date, type: r.type })
       if (rule) cat = rule.cat
+      else if (r.type === 'debit' && isMom(s, merchant)) cat = 'To Mom'
       else if (r.person && (cat === 'Other' || cat === 'Transfers')) cat = r.type === 'credit' ? 'Money received' : 'Transfers'
       else if (r.type === 'credit' && cat !== 'Card bill payment') cat = 'Refund & cashback'
       if (!force && s.tx.some(t => t.date === r.date && t.merchant === merchant && t.amt === amt && t.src === src)) continue
@@ -25,6 +26,8 @@ export function addRows(rows: Row[], src: string, force = false) {
   })
   return n
 }
+export function tagMom() { let n = 0; store.set(s => { for (const t of s.tx) if (t.type === 'debit' && t.cat !== 'To Mom' && !t.part && isMom(s, t.merchant)) { t.cat = 'To Mom'; n++ } }); return n }
+export function cashToMom(amt: number, date: string, note: string) { store.set(s => { s.tx.push({ id: uid(), date, merchant: 'Cash to Mom', amt, type: 'debit', cat: 'To Mom', src: 'Cash', ...(note ? { note } : {}) }) }) }
 export const update = (id: string, f: (t: Tx) => void) => store.set(s => { const t = s.tx.find(x => x.id === id); if (t) f(t) })
 
 export const ruleHits = (rule: Rule, tx: Tx[]) => tx.filter(t => !t.part && matches({ ...rule, on: true }, { merchant: t.merchant, amount: t.amt, time: t.time, date: t.date, type: t.type }))

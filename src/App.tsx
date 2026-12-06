@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import { store, useStore, counted, fixedTotal } from './lib/store'
+import { store, useStore, counted, fixedTotal, momPaid } from './lib/store'
 import { load, month as monthQ, Month } from './lib/duck'
 import { addMonth, mLabel, thisMonth } from './lib/fmt'
 import { cashback } from './lib/tips'
@@ -28,7 +28,7 @@ export default function App() {
   useEffect(() => { if (store.ready() && !location.hash) { if (!s.tx.some(t => t.date.startsWith(m))) go('add') } }, [store.ready()])
   useEffect(() => { let live = true; (async () => { try { await load(s); const r = await monthQ(m); if (live) { setMonth(r); setErr('') } } catch (e: any) { if (live) setErr('The DuckDB engine could not start: ' + (e?.message || e)) } })(); return () => { live = false } }, [s, m])
 
-  const F = fixedTotal(s), sv = Math.max(0, s.income - F)
+  const F = fixedTotal(s) + momPaid(s, m), sv = Math.max(0, s.income - F)
   const sp = useMemo(() => s.tx.filter(t => t.date.startsWith(m) && counted(s, t)), [s, m])
   const net = M ? Math.max(0, M.total - M.refunds) : 0, left = s.income - F - net
   const props = { s, m, M, F, sv, sp, go, day, setDay }
