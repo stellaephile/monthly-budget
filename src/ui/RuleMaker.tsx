@@ -47,15 +47,19 @@ export default function RuleMaker({ s }: { s: State }) {
             <label className="grid gap-1"><span className="lbl">After (time)</span><input className="field" type="time" value={r.from || ''} onChange={e => up({ from: e.target.value || undefined })} /></label>
             <label className="grid gap-1"><span className="lbl">Before (time)</span><input className="field" type="time" value={r.to || ''} onChange={e => up({ to: e.target.value || undefined })} /></label>
           </div>
-          <Seg id="days" value={r.days} onChange={v => up({ days: v })} options={[['all', 'Any day'], ['wk', 'Weekdays'], ['we', 'Weekends']]} />
+          <Seg id="days" value={r.days} onChange={v => up({ days: v })} options={[['all', 'Any day'], ['wk', 'Weekdays'], ['we', 'Weekends'], ['dates', 'Dates']]} />
+          {r.days === 'dates' && <div className="grid gap-2">
+            <input className="field" type="date" aria-label="Add a date" onChange={e => { const d = e.target.value; if (d && !(r.dates || []).includes(d)) up({ dates: [...(r.dates || []), d].sort() }); e.target.value = '' }} />
+            <div className="flex flex-wrap gap-1.5">{(r.dates || []).map(d => <button key={d} className="px-3 min-h-9 rounded-full text-sm bg-ink text-white dark:bg-white dark:text-ink" onClick={() => up({ dates: (r.dates || []).filter(x => x !== d) })}>{+d.slice(8)}/{+d.slice(5, 7)}/{d.slice(2, 4)} ✕</button>)}{!(r.dates || []).length && <span className="mut text-[13px]">Pick one or more dates above.</span>}</div>
+          </div>}
           <label className="grid gap-1"><span className="lbl">Label as</span>
             <select className="field" value={newCat ? '__new' : r.cat} onChange={e => { if (e.target.value === '__new') setNewCat(' '); else { setNewCat(''); up({ cat: e.target.value }) } }}>
               {allCats(s).map(c => <option key={c}>{c}</option>)}<option value="__new">+ New category…</option>
             </select></label>
           {newCat && <input className="field" autoFocus placeholder="New category name" value={newCat.trimStart()} onChange={e => setNewCat(e.target.value || ' ')} />}
-          <div className="rounded-xl bg-y/30 px-3 py-2 text-[14px]"><b>{describe({ ...r, cat: newCat.trim() || r.cat })}</b><br />{hits.length} past transaction{hits.length === 1 ? '' : 's'} match{hits.length > 0 && ': ' + hits.slice(0, 3).map(t => `${t.merchant} ₹${t.amt}`).join(', ') + (hits.length > 3 ? '…' : '')}. Only spends with a time can match a time rule.</div>
+          <div className="rounded-xl bg-y/30 px-3 py-2 text-[14px]"><b>{describe({ ...r, cat: newCat.trim() || r.cat })}</b><br />{hits.length} past transaction{hits.length === 1 ? '' : 's'} match{hits.length > 0 && ': ' + hits.slice(0, 3).map(t => `${t.merchant} ₹${t.amt}`).join(', ') + (hits.length > 3 ? '…' : '')}. Only spends with a time can match a time rule.{r.from && r.to && r.from > r.to ? ' Runs past midnight.' : ''}</div>
           <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="w-5 h-5 accent-ink" checked={past} onChange={e => setPast(e.target.checked)} />Also relabel past matches</label>
-          <button className="btn-ink" disabled={!(r.text || r.min != null || r.max != null || r.from || r.to || r.days !== 'all')} onClick={save}>Save rule</button>
+          <button className="btn-ink" disabled={(r.days === 'dates' && !(r.dates || []).length) || !(r.text || r.min != null || r.max != null || r.from || r.to || r.days !== 'all')} onClick={save}>Save rule</button>
         </div>}
       </Sheet>
     </section>
